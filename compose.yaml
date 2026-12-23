@@ -1,0 +1,67 @@
+name: jobportal-classroom
+services:
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_PID: Developer
+      MSSQL_SA_PASSWORD: "${JOBPORTAL_SQL_ADMIN_PASSWORD:?required}"
+    healthcheck:
+      test: ["CMD-SHELL", "SQLCMDPASSWORD=\"$$MSSQL_SA_PASSWORD\" /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -C -b -Q 'SELECT 1'"]
+      interval: 8s
+      timeout: 5s
+      start_period: 45s
+      retries: 18
+    volumes:
+      - demo-sql:/var/opt/mssql
+  sql-init:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+    environment:
+      SQLCMDPASSWORD: "${JOBPORTAL_SQL_ADMIN_PASSWORD:?required}"
+      APP_SQL_PASSWORD: "${JOBPORTAL_SQL_APP_PASSWORD:?required}"
+    volumes:
+      - ./database:/bootstrap:ro
+    entrypoint: ["/bin/bash","/bootstrap/init-demo.sh"]
+    restart: "no"
+  redis:
+    image: redis:7-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+  mailhog:
+    image: mailhog/mailhog:v1.0.1
+    ports:
+      - "127.0.0.1:8025:8025"
+  api:
+    build: .
+    depends_on:
+      sql-init:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+      mailhog:
+        condition: service_started
+    ports:
+      - "127.0.0.1:5185:8080"
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_URLS: http://+:8080
+      ConnectionStrings__JobPortal: "Server=sqlserver;Database=JobPortalDb;User ID=jobportal_app;Password=${JOBPORTAL_SQL_APP_PASSWORD:?required};Encrypt=True;TrustServerCertificate=True"
+      ConnectionStrings__Redis: redis:6379
+      Jwt__SigningKey: "${JOBPORTAL_JWT_KEY:?required}"
+      MailHog__Host: mailhog
+      MailHog__Port: "1025"
+      MailHog__ResetBaseUrl: http://localhost:5185
+      ResumeStorage__Path: /var/lib/jobportal/resumes
+    volumes:
+      - demo-cv:/var/lib/jobportal/resumes
+volumes:
+  demo-sql:
+  demo-cv:
+
+

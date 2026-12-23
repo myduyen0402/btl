@@ -1,0 +1,26 @@
+bin/
+obj/
+.vs/
+*.user
+TestResults/
+appsettings.Local.json
+
+.env
+.env.*
+!.env.example
+
+# Local files and generated artifacts
+*.log
+*.pfx
+*.p12
+*.pem
+*.key
+*.bak
+*.mdf
+*.ldf
+*.trn
+*.db
+uploads/
+resumes/
+coverage/
+appsettings.Local.json

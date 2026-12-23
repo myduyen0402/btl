@@ -1,0 +1,166 @@
+{
+  "info": {
+    "name": "Job Portal | NV-TV-01",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5182"
+    }
+  ],
+  "item": [
+    {
+      "name": "Danh sách công khai",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/jobs"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.expect(pm.response.json()).to.include.keys('totalItems','totalPages','items','page','pageSize');",
+              "pm.expect(pm.response.json().pageSize).to.equal(20);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Kết hợp lọc",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/jobs?keyword=Developer&location=H%C3%A0%20N%E1%BB%99i&categoryId=1&level=Junior&jobType=FullTime&minSalary=10000000"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.expect(pm.response.json().items).to.be.an('array');"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Khớp ít nhất một kỹ năng",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/jobs?skillIds=1&skillIds=2&skillMatch=any"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Khớp tất cả kỹ năng",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/jobs?skillIds=1&skillIds=2&skillMatch=all"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Sắp xếp theo lương",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/jobs?sort=salary&page=1&pageSize=10"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "const s=pm.response.json().items.map(x=>x.salaryMax ?? -1);",
+              "pm.expect(s.every((x,i)=>i===0 || s[i-1]>=x)).to.equal(true);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Sắp xếp hạn nộp gần nhất",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/jobs?sort=deadline"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Không khớp",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/jobs?keyword=zzzzz-no-jobportal-seed-match"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.expect(pm.response.json().totalItems).to.equal(0);",
+              "pm.expect(pm.response.json().items).to.have.lengthOf(0);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Từ chối sắp xếp sai",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/jobs?sort=unsupported"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+              "pm.expect(pm.response.json().errors).to.be.an('object');"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
