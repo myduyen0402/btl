@@ -97,7 +97,7 @@ app.controller('PortalController',['api','$window',function(api,$window){
   vm.nav=function(view){
     if(vm.busy)return;vm.error='';vm.notice='';vm.detail=null;vm.selected=null;vm.profile=null;
     if(view==='profile'){if(!vm.user||vm.user.role!=='Candidate'){vm.view='login';return;}vm.view=view;vm.loadProfile();}
-    else if(view==='resumes'||view==='applications'){if(!vm.user||vm.user.role!=='Candidate'){vm.view='login';return;}vm.view=view;if(view==='resumes'){vm.resumeRows=[];vm.resumeFile=null;vm.loadCv();}else{vm.resumeReturnJob=null;vm.loadApplications(1);}}
+    else if(view==='resumes'||view==='applications'){if(!vm.user||vm.user.role!=='Candidate'){vm.view='login';return;}vm.view=view;if(view==='resumes'){vm.resumeRows=[];vm.resumeFile=null;vm.loadCv();}else{vm.resumeReturnJob=null;vm.intakeDetail=null;vm.withdrawReason='';vm.loadApplications(1);}}
     else if(view==='manage'){if(!vm.user||!['Admin','Recruiter'].includes(vm.user.role)){vm.view='login';return;}vm.view=view;vm.manageFilter={page:1,pageSize:12,sort:'newest',status:vm.user.role==='Admin'?'Pending':'All'};vm.loadManage(1);}
     else if(view==='catalogue'&&vm.user&&vm.user.role==='Admin'){vm.view=view;vm.catalogueKind='skills';vm.catalogueName='';vm.importFileChanged(null);vm.loadCatalogue();}
     else {vm.view=view;if(view==='search')vm.search(1);}
@@ -296,8 +296,27 @@ app.controller('PortalController',['api','$window',function(api,$window){
     if(!isCandidate()||page<1||vm.busy)return;
     perform(function(){return api.call('GET','/api/candidate/applications',null,{page:page,pageSize:12},true);},function(data){vm.applications=data;});
   };
+  vm.intakeDetail=null;vm.withdrawReason='';
+  vm.openIntake=function(id){
+    if(!isCandidate()||vm.busy)return;
+    vm.intakeDetail=null;vm.withdrawReason='';
+    perform(function(){return api.call('GET','/api/candidate/applications/'+id,null,null,true);},
+      function(data){vm.intakeDetail=data;});
+  };
+  vm.canWithdraw=function(status){return ['Applied','Screening','Interview','Offer'].indexOf(status)>=0;};
+  vm.withdrawApplication=function(){
+    var a=vm.intakeDetail;
+    if(!isCandidate()||!a||!vm.canWithdraw(a.status)||vm.busy)return;
+    if(!$window.confirm('Bạn chắc chắn muốn rút đơn này? Không thể nộp lại vào cùng tin.'))return;
+    perform(function(){return api.call('POST','/api/candidate/applications/'+a.applicationId+'/withdraw',
+      {rowVersion:a.rowVersion,reason:(vm.withdrawReason||'').trim()||null},null,true);},function(data){
+      vm.intakeDetail=data;vm.withdrawReason='';vm.applications.items.forEach(function(row){
+        if(row.applicationId===data.applicationId)row.status=data.status;
+      });vm.notice='Đã rút đơn ứng tuyển.';
+    });
+  };
   vm.applicationLabel=function(status){return {Applied:'Đã nộp',Screening:'Sàng lọc',Interview:'Phỏng vấn',Offer:'Offer',Hired:'Đã nhận',Rejected:'Bị loại',Withdrawn:'Đã rút'}[status]||status;};
-  function clearCandidatePrivate(){vm.profile=null;vm.resumeRows=[];vm.resumeFile=null;vm.resumeName='';vm.resumeReturnJob=null;
+  function clearCandidatePrivate(){vm.intakeDetail=null;vm.withdrawReason='';vm.profile=null;vm.resumeRows=[];vm.resumeFile=null;vm.resumeName='';vm.resumeReturnJob=null;
     vm.applyChoices=[];vm.applyJob=null;vm.coverLetter='';vm.applyResumeId=null;vm.applications={items:[],page:1,pageSize:12,totalPages:0,totalItems:0};}
 
   vm.catalogueKind='skills';vm.catalogueRows=[];vm.catalogueName='';vm.importFile=null;vm.importPreview=null;vm.importResult=null;

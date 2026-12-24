@@ -60,6 +60,7 @@ builder.Services.AddScoped<IPublicJobDetails>(_ => new DapperPublicJobDetails(co
 builder.Services.AddScoped<IApplicantProfiles>(_ => new DapperApplicantProfiles(connectionString));
 builder.Services.AddScoped<ICandidateApplications>(sp => new DapperCandidateApplications(connectionString,sp.GetRequiredService<PrivatePdfStore>().Exists));
 
+builder.Services.AddScoped<IApplicationIntake>(_ => new DapperApplicationIntake(connectionString));
 var app = builder.Build();
 app.Use(async (ctx, next) =>
 {

@@ -1,0 +1,281 @@
+{
+  "info": {
+    "name": "Job Portal — 8.1 Intake",
+    "description": "Chạy với đơn Applied và tài khoản thử nghiệm của công ty sở hữu. Không chạy ghi vào đơn thật. Lấy JWT từ login, đặt token và applicationId cục bộ. Chạy lần lượt.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5182"
+    },
+    {
+      "key": "applicationId",
+      "value": ""
+    },
+    {
+      "key": "candidateToken",
+      "value": ""
+    },
+    {
+      "key": "recruiterToken",
+      "value": ""
+    },
+    {
+      "key": "foreignRecruiterToken",
+      "value": ""
+    },
+    {
+      "key": "rowVersion",
+      "value": ""
+    },
+    {
+      "key": "newVersion",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Đọc đơn và RowVer",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/recruiter/applications/{{applicationId}}",
+        "header": [],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{recruiterToken}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.collectionVariables.set(\"rowVersion\", pm.response.json().rowVersion);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Công ty khác không được đọc",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/recruiter/applications/{{applicationId}}",
+        "header": [],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{foreignRecruiterToken}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Không thể nhảy thẳng Offer",
+      "request": {
+        "method": "PUT",
+        "url": "{{baseUrl}}/api/recruiter/applications/{{applicationId}}/status",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{recruiterToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"Offer\",\n  \"rowVersion\": \"{{rowVersion}}\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 409\", () => pm.response.to.have.status(409));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Tiếp nhận",
+      "request": {
+        "method": "PUT",
+        "url": "{{baseUrl}}/api/recruiter/applications/{{applicationId}}/status",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{recruiterToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"Screening\",\n  \"rowVersion\": \"{{rowVersion}}\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.collectionVariables.set(\"newVersion\", pm.response.json().rowVersion);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Phiên bản cũ",
+      "request": {
+        "method": "PUT",
+        "url": "{{baseUrl}}/api/recruiter/applications/{{applicationId}}/status",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{recruiterToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"Rejected\",\n  \"rowVersion\": \"{{rowVersion}}\",\n  \"reason\": \"Synthetic test\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 409\", () => pm.response.to.have.status(409));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Ứng viên xem lịch sử",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/candidate/applications/{{applicationId}}",
+        "header": [],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{candidateToken}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.collectionVariables.set(\"newVersion\", pm.response.json().rowVersion);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Ứng viên rút đơn thử nghiệm",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/candidate/applications/{{applicationId}}/withdraw",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{candidateToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"rowVersion\": \"{{newVersion}}\",\n  \"reason\": \"Synthetic test\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
