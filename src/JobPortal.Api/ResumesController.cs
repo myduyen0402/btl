@@ -12,7 +12,7 @@ public sealed record ResumeRenameInput([Required,StringLength(100)] string Displ
 [ApiController]
 [Authorize(Policy=AccountRoles.SubmitApplications)]
 [Route("api/candidate/resumes")]
-public sealed class ResumesController(IResumeStore resumes,PrivatePdfStore disk) : ControllerBase
+public sealed class ResumesController(IResumeStore resumes,PrivatePdfStore disk,IResumeAccess access) : ControllerBase
 {
     private int UserId => int.Parse(User.FindFirstValue("sub")!,System.Globalization.CultureInfo.InvariantCulture);
     private ResumeInfo Info(ResumeRow row)=>new(row.ResumeId,row.DisplayName,row.OriginalName,row.SizeBytes,
@@ -98,11 +98,10 @@ public sealed class ResumesController(IResumeStore resumes,PrivatePdfStore disk)
     [HttpGet("{id:int:min(1)}")]
     public async Task<IActionResult> Download(int id,CancellationToken ct)
     {
-        var row=await resumes.FindOwnedAsync(UserId,id,ct);
-        if(row is null || disk.OpenVerified(row.StoredName,row.SizeBytes,row.ContentType) is not { } stream)return NotFound();
         Response.Headers.CacheControl="no-store";
         Response.Headers.XContentTypeOptions="nosniff";
-        return File(stream,row.ContentType,row.OriginalName);
+        var file=await access.OpenAsync(UserId,ResumeAccessKind.Candidate,id,ct);
+        return file is null?NotFound():File(file.Content,file.ContentType,file.DownloadName);
     }
 }
 

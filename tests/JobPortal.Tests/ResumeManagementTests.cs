@@ -165,6 +165,16 @@ public sealed class ResumeManagementTests
         public void AddMissing(int userId)=>rows.Add((userId,new ResumeRow(rows.Count+1,"Missing demo","missing.docx",
             Guid.NewGuid().ToString("N")+".docx",PrivatePdfStore.DocxContentType,100,false,DateTime.UtcNow),false));
     }
+    private sealed class FakeAccess(FakeStore store,PrivatePdfStore disk):IResumeAccess
+    {
+        public async Task<ResumeDownload?> OpenAsync(int actor,ResumeAccessKind kind,int id,CancellationToken ct)
+        {
+            if(kind!=ResumeAccessKind.Candidate)return null;
+            var row=await store.FindOwnedAsync(actor,id,ct);
+            return row is not null && disk.OpenVerified(row.StoredName,row.SizeBytes,row.ContentType) is {} stream
+                ?new ResumeDownload(stream,row.ContentType,row.OriginalName):null;
+        }
+    }
     private sealed class FixtureAuthentication(IOptionsMonitor<AuthenticationSchemeOptions> options,ILoggerFactory logger,UrlEncoder encoder)
         : AuthenticationHandler<AuthenticationSchemeOptions>(options,logger,encoder)
     {
@@ -182,6 +192,7 @@ public sealed class ResumeManagementTests
         b.ConfigureServices(s=>
         {
             s.RemoveAll<IResumeStore>();s.AddSingleton<IResumeStore>(store);
+            s.RemoveAll<IResumeAccess>();s.AddScoped<IResumeAccess>(sp=>new FakeAccess(store,sp.GetRequiredService<PrivatePdfStore>()));
             s.AddAuthentication("Fixture").AddScheme<AuthenticationSchemeOptions,FixtureAuthentication>("Fixture",_=>{});
         });
     });

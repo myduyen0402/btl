@@ -33,6 +33,7 @@ builder.Services.AddScoped<IAccountStore>(_ => new DapperAccountStore(connection
 builder.Services.AddScoped<Accounts>();
 builder.Services.AddScoped<IResumeStore>(_ => new DapperResumeStore(connectionString));
 builder.Services.AddSingleton<PrivatePdfStore>();
+builder.Services.AddScoped<IResumeAccess>(sp => new DapperResumeAccess(connectionString,sp.GetRequiredService<PrivatePdfStore>().OpenVerified));
 builder.Services.AddScoped<IRecruitingWorkflow>(_ => new DapperRecruitingWorkflow(connectionString));
 CatalogueConfiguration.Register(builder.Services,builder.Configuration,connectionString);
 builder.Services.AddScoped<MailHogMail>();
