@@ -12,6 +12,8 @@
 <nav aria-label="Điều hướng">
 <button class="navlink" ng-class="{current:vm.view==='search'||vm.view==='detail'}" ng-click="vm.nav('search')" ng-disabled="vm.busy">Tìm việc</button>
 <button class="navlink" ng-if="vm.user.role==='Candidate'" ng-class="{current:vm.view==='profile'}" ng-click="vm.nav('profile')" ng-disabled="vm.busy">Hồ sơ của tôi</button>
+<button class="navlink" ng-if="vm.user.role==='Candidate'" ng-class="{current:vm.view==='resumes'}" ng-click="vm.nav('resumes')" ng-disabled="vm.busy">CV của tôi</button>
+<button class="navlink" ng-if="vm.user.role==='Candidate'" ng-class="{current:vm.view==='applications'}" ng-click="vm.nav('applications')" ng-disabled="vm.busy">Đơn của tôi</button>
 <button class="navlink" ng-if="vm.user.role==='Admin'||vm.user.role==='Recruiter'" ng-click="vm.nav('manage')" ng-disabled="vm.busy" ng-class="{current:['manage','edit','inspect'].includes(vm.view)}">{{vm.user.role==='Admin'?'Duyệt tuyển dụng':'Tin của tôi'}}</button>
 <button class="navlink" ng-if="vm.user.role==='Admin'" ng-click="vm.nav('catalogue')" ng-disabled="vm.busy" ng-class="{current:vm.view==='catalogue'}">Danh mục</button>
 <button class="navlink" ng-if="!vm.user" ng-click="vm.nav('login')" ng-disabled="vm.busy">Đăng nhập</button>
@@ -56,7 +58,7 @@
 <h2>Yêu cầu ứng viên</h2><p class="preline">{{vm.detail.requirements||'Chưa cập nhật.'}}</p>
 <h2>Quyền lợi</h2><p class="preline">{{vm.detail.benefits||'Chưa cập nhật.'}}</p>
 <h2>Kỹ năng</h2><div class="tags"><span ng-repeat="s in vm.detail.skills track by s.skillId">{{s.name}}{{s.isRequired?' · Bắt buộc':''}}</span></div><p ng-if="!vm.detail.skills.length">Chưa có yêu cầu kỹ năng cụ thể.</p></div>
-<aside class="panel sidebox"><h2>Nhà tuyển dụng</h2><h3>{{vm.detail.companyName}}</h3><p ng-if="vm.detail.companyIndustry">{{vm.detail.companyIndustry}}</p><p ng-if="vm.detail.companyAddress">{{vm.detail.companyAddress}}</p><p class="preline" ng-if="vm.detail.companyDescription">{{vm.detail.companyDescription}}</p><p ng-if="vm.detail.companyWebsite">{{vm.detail.companyWebsite}}</p><hr><h3>Ứng tuyển</h3><button ng-if="!vm.user" class="button" ng-click="vm.nav('login')" ng-disabled="vm.busy">Đăng nhập ứng viên</button><p ng-if="vm.detail.alreadyApplied">Bạn đã có hồ sơ ứng tuyển cho tin này.</p><p class="muted">Chức năng nộp đơn và theo dõi ứng tuyển đang được triển khai ở giai đoạn tiếp theo.</p></aside></div>
+<aside class="panel sidebox"><h2>Nhà tuyển dụng</h2><h3>{{vm.detail.companyName}}</h3><p ng-if="vm.detail.companyIndustry">{{vm.detail.companyIndustry}}</p><p ng-if="vm.detail.companyAddress">{{vm.detail.companyAddress}}</p><p class="preline" ng-if="vm.detail.companyDescription">{{vm.detail.companyDescription}}</p><p ng-if="vm.detail.companyWebsite">{{vm.detail.companyWebsite}}</p><hr><h3>Ứng tuyển</h3><button ng-if="!vm.user" class="button" ng-click="vm.nav('login')" ng-disabled="vm.busy">Đăng nhập ứng viên</button><p ng-if="vm.detail.alreadyApplied">Bạn đã nộp đơn ứng tuyển cho tin này.</p><button ng-if="vm.user.role==='Candidate'&&!vm.detail.alreadyApplied&&vm.detail.status==='Approved'" class="button" ng-click="vm.startApply(vm.detail)" ng-disabled="vm.busy">Ứng tuyển</button><p ng-if="vm.user.role==='Candidate'&&!vm.detail.alreadyApplied&&vm.detail.status!=='Approved'" class="muted">Tin không còn nhận đơn.</p></aside></div>
 </section>
 <section class="auth-shell" ng-if="vm.view==='login'||vm.view==='register'"><div class="auth-promo"><span class="eyebrow">JOBPORTAL ACCOUNT</span><h1>Mở khóa<br>cơ hội nghề nghiệp.</h1><p>Đăng nhập để truy cập không gian làm việc theo vai trò của bạn.</p></div>
 <div class="panel auth-panel" ng-if="vm.view==='login'"><h2>Đăng nhập</h2><p class="muted">Sử dụng tài khoản JobPortal đã đăng ký.</p>
@@ -110,6 +112,46 @@
 </div>
 <div class="form-actions"><button type="button" class="button outline" ng-click="vm.loadProfile()" ng-disabled="vm.busy">Tải lại hồ sơ</button><button class="button" ng-disabled="vm.busy">Lưu hồ sơ</button></div>
 </form></section>
+
+
+<section ng-if="vm.view==='resumes'&&vm.user.role==='Candidate'">
+<div class="section-title"><div><div class="eyebrow">KHÔNG GIAN ỨNG VIÊN</div><h1>CV của tôi</h1><p>Tối đa 5 CV; PDF hoặc DOCX, tối đa 5 MB mỗi tệp. Chỉ người có quyền mới được tải về.</p></div>
+<button class="button outline" ng-click="vm.loadCv()" ng-disabled="vm.busy">Tải lại danh sách</button></div>
+<div class="panel vacancy-form"><h2>Tải CV lên</h2><p class="muted">Chọn tệp từ máy của bạn; hệ thống sẽ kiểm tra nội dung và lưu riêng tư.</p>
+<p><a href="/templates/CV-mau-JobPortal.docx" download>Tải mẫu CV Word</a></p>
+<form ng-submit="vm.uploadCv()"><label>Tên hiển thị (tùy chọn)<input maxlength="100" ng-model="vm.resumeName" placeholder="VD: CV lập trình viên"></label>
+<label>Chọn tệp CV<input id="cv-file" type="file" accept=".pdf,.docx" portal-file="vm.cvFileChanged($file)"></label>
+<p ng-if="vm.resumeFile">{{vm.resumeFile.name}} ({{vm.cvSize(vm.resumeFile.size)}})</p>
+<button class="button" ng-disabled="vm.busy||!vm.resumeFile">Tải CV</button>
+</form></div>
+<div class="panel" style="margin-top:1rem" ng-if="vm.resumeReturnJob"><h2>Tiếp tục ứng tuyển</h2><p>{{vm.resumeReturnJob.title}}</p><button class="button" ng-click="vm.resumeToApply()" ng-disabled="vm.busy">Quay lại ứng tuyển</button></div>
+<div class="panel" style="margin-top:1rem">
+<h2>CV đã lưu ({{vm.resumeRows.length}}/5)</h2>
+<p class="muted" ng-if="!vm.resumeRows.length&&!vm.busy">Bạn chưa có CV. Tải một tệp để ứng tuyển.</p>
+<div class="panel" style="margin-top:.8rem;max-width:100%;overflow-wrap:anywhere" ng-repeat="r in vm.resumeRows track by r.resumeId">
+<div class="section-title"><div><strong>{{r.displayName}}</strong> <span ng-if="r.isDefault" class="badge approved">Mặc định</span><p class="muted">{{r.originalName}} · {{vm.cvSize(r.sizeBytes)}} · {{r.uploadedAt | date:'dd/MM/yyyy'}}</p></div></div>
+<p ng-if="!r.hasFile" class="muted">Không tìm thấy nội dung tệp. Hãy tải CV mới nếu cần ứng tuyển.</p>
+<form ng-submit="vm.renameCv(r)"><label>Đổi tên hiển thị<input required maxlength="100" ng-model="r.editName"></label><div class="form-actions">
+<button class="button outline small" ng-disabled="vm.busy||!r.editName||r.editName===r.displayName">Lưu tên</button>
+<button class="button outline small" type="button" ng-click="vm.downloadCv(r)" ng-disabled="vm.busy||!r.hasFile">Tải xuống</button>
+<button class="button outline small" type="button" ng-click="vm.defaultCv(r)" ng-disabled="vm.busy||r.isDefault||!r.hasFile">Đặt mặc định</button>
+<button class="button danger outline small" type="button" ng-click="vm.deleteCv(r)" ng-disabled="vm.busy">Xóa CV</button>
+</div></form></div></div></section>
+<section ng-if="vm.view==='apply'&&vm.user.role==='Candidate'&&vm.applyJob">
+<button class="text-button back" ng-click="vm.publicDetail(vm.applyJob)" ng-disabled="vm.busy">← Xem lại chi tiết tin</button>
+<form class="panel vacancy-form" ng-submit="vm.submitApplication()">
+<div class="eyebrow">NỘP ĐƠN ỨNG TUYỂN</div><h1>{{vm.applyJob.title}}</h1><p>{{vm.applyJob.companyName}}</p>
+<label>Chọn CV đã tải *<select required ng-model="vm.applyResumeId" ng-options="r.resumeId as (r.displayName+(r.isDefault?' (Mặc định)':'')) for r in vm.applyChoices"><option value="">Chọn CV</option></select></label>
+<label>Thư giới thiệu (tùy chọn)<textarea rows="6" maxlength="10000" ng-model="vm.coverLetter" placeholder="Giới thiệu ngắn gọn về bạn và sự phù hợp với vị trí."></textarea></label>
+<p class="muted">Mỗi ứng viên chỉ được nộp một đơn cho một tin. CV đã chọn được giữ lại cho hồ sơ ứng tuyển.</p>
+<div class="form-actions"><button type="button" class="button outline" ng-click="vm.resumeReturnJob=vm.applyJob;vm.nav('resumes')" ng-disabled="vm.busy">Quản lý CV</button><button class="button" ng-disabled="vm.busy||!vm.applyResumeId">Nộp đơn</button></div>
+</form></section>
+<section ng-if="vm.view==='applications'&&vm.user.role==='Candidate'">
+<div class="section-title"><div><div class="eyebrow">KHÔNG GIAN ỨNG VIÊN</div><h1>Đơn của tôi</h1><p>{{vm.applications.totalItems | number}} hồ sơ ứng tuyển. Trạng thái thể hiện dữ liệu hiện tại.</p></div><button class="button outline" ng-click="vm.loadApplications(vm.applications.page)" ng-disabled="vm.busy">Tải lại</button></div>
+<div class="panel" ng-if="!vm.applications.items.length&&!vm.busy"><p>Chưa có đơn ứng tuyển.</p><button class="button" ng-click="vm.nav('search')">Tìm việc</button></div>
+<div class="panel" style="margin-top:1rem" ng-repeat="a in vm.applications.items track by a.applicationId"><div class="section-title"><div><strong>{{a.jobTitle}}</strong><p>{{a.companyName}} · {{a.appliedAt | date:'dd/MM/yyyy HH:mm'}}</p><small>Đơn #{{a.applicationId}}</small></div><span class="badge">{{vm.applicationLabel(a.status)}}</span></div></div>
+<div class="pagination" ng-if="vm.applications.totalPages>1"><button class="button outline small" ng-disabled="vm.busy||vm.applications.page<=1" ng-click="vm.loadApplications(vm.applications.page-1)">← Trước</button><span>Trang {{vm.applications.page}} / {{vm.applications.totalPages}}</span><button class="button outline small" ng-disabled="vm.busy||vm.applications.page>=vm.applications.totalPages" ng-click="vm.loadApplications(vm.applications.page+1)">Sau →</button></div>
+<p class="muted">Rút đơn, lịch sử chuyển trạng thái và lịch phỏng vấn sẽ được bổ sung ở các mục tiếp theo.</p></section>
 
 <section ng-if="vm.view==='catalogue'&&vm.user.role==='Admin'"><div class="section-title"><div><div class="eyebrow">QUẢN TRỊ HỆ THỐNG</div><h1>Quản lý danh mục</h1><p>Ngành nghề và kỹ năng sử dụng trong tin tuyển dụng.</p></div><button class="button outline" ng-click="vm.loadCatalogue()" ng-disabled="vm.busy">Làm mới danh mục</button></div>
 <div class="panel"><label>Loại danh mục<select ng-model="vm.catalogueKind" ng-change="vm.loadCatalogue()" ng-disabled="vm.busy"><option value="skills">Kỹ năng</option><option value="categories">Ngành nghề</option></select></label><form class="skill-add" ng-submit="vm.catalogueSave(null)"><input aria-label="Tên mới" placeholder="Nhập tên mới" maxlength="100" required ng-model="vm.catalogueName"><button class="button" ng-disabled="vm.busy">Thêm mục</button></form>

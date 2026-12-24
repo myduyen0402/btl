@@ -45,6 +45,10 @@ JwtAccess.Configure(builder);
 builder.Services.AddRateLimiter(options =>
 {
     options.RejectionStatusCode = 429;
+    options.AddPolicy("cv-upload", context => RateLimitPartition.GetFixedWindowLimiter(
+        context.User.FindFirst("sub")?.Value ?? context.Connection.RemoteIpAddress?.ToString() ?? "local",
+        _ => new FixedWindowRateLimiterOptions { PermitLimit = 12, Window = TimeSpan.FromMinutes(1) }));
+
     options.AddPolicy("auth", context => RateLimitPartition.GetFixedWindowLimiter(
         context.Connection.RemoteIpAddress?.ToString() ?? "local",
         _ => new FixedWindowRateLimiterOptions { PermitLimit = 30, Window = TimeSpan.FromMinutes(1) }));
@@ -54,6 +58,7 @@ builder.Services.AddScoped<IPublicJobRepository>(_ => new DapperPublicJobReposit
 builder.Services.AddScoped<SearchJobs>();
 builder.Services.AddScoped<IPublicJobDetails>(_ => new DapperPublicJobDetails(connectionString));
 builder.Services.AddScoped<IApplicantProfiles>(_ => new DapperApplicantProfiles(connectionString));
+builder.Services.AddScoped<ICandidateApplications>(sp => new DapperCandidateApplications(connectionString,sp.GetRequiredService<PrivatePdfStore>().Exists));
 
 var app = builder.Build();
 app.Use(async (ctx, next) =>
@@ -76,8 +81,8 @@ if (app.Environment.IsDevelopment())
 app.UseDefaultFiles();
 app.UseStaticFiles();
 app.UseRouting();
-app.UseRateLimiter();
 app.UseAuthentication();
+app.UseRateLimiter();
 app.UseAuthorization();
 app.MapHealthChecks("/health/live", new HealthCheckOptions { Predicate = _ => false }).AllowAnonymous();
 app.MapHealthChecks("/health/ready", new HealthCheckOptions { Predicate = item => item.Tags.Contains("ready") }).AllowAnonymous();

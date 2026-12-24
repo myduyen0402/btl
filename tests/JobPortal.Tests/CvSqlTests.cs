@@ -91,6 +91,7 @@ public sealed class CvSqlTests
                 DELETE r FROM dbo.Resumes r JOIN dbo.Applicants a ON r.ApplicantId=a.ApplicantId JOIN @IDs x ON x.id=a.UserId;
                 DELETE dbo.Applicants WHERE UserId IN(SELECT id FROM @IDs);
                 DELETE dbo.RefreshTokens WHERE UserId IN(SELECT id FROM @IDs);
+                DELETE dbo.AuditLogs WHERE UserId IN(SELECT id FROM @IDs);
                 DELETE dbo.Users WHERE UserId IN(SELECT id FROM @IDs);
                 """;
             q.Parameters.AddWithValue("@First",first);

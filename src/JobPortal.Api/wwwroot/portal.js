@@ -90,13 +90,14 @@ app.controller('PortalController',['api','$window',function(api,$window){
     vm.busy=true;vm.error='';vm.notice='';
     return action().then(function(data){if(ticket===runId){vm.user=api.account();if(after)after(data);}})
       .catch(function(err){if(ticket!==runId)return;vm.user=api.account();vm.error=error(err);
-        if(err.status===401&&!vm.user&&['manage','edit','inspect','catalogue','profile'].indexOf(vm.view)>=0){vm.profile=null;vm.view='login';}
+        if(err.status===401&&!vm.user&&['manage','edit','inspect','catalogue','profile','resumes','apply','applications'].indexOf(vm.view)>=0){clearCandidatePrivate();vm.view='login';}
       }).finally(function(){if(ticket===runId)vm.busy=false;});
   }
   function params(source){var output={};Object.keys(source).forEach(function(k){var v=source[k];if(v!==null&&v!==undefined&&v!==''&&(!Array.isArray(v)||v.length))output[k]=v;});return output;}
   vm.nav=function(view){
     if(vm.busy)return;vm.error='';vm.notice='';vm.detail=null;vm.selected=null;vm.profile=null;
     if(view==='profile'){if(!vm.user||vm.user.role!=='Candidate'){vm.view='login';return;}vm.view=view;vm.loadProfile();}
+    else if(view==='resumes'||view==='applications'){if(!vm.user||vm.user.role!=='Candidate'){vm.view='login';return;}vm.view=view;if(view==='resumes'){vm.resumeRows=[];vm.resumeFile=null;vm.loadCv();}else{vm.resumeReturnJob=null;vm.loadApplications(1);}}
     else if(view==='manage'){if(!vm.user||!['Admin','Recruiter'].includes(vm.user.role)){vm.view='login';return;}vm.view=view;vm.manageFilter={page:1,pageSize:12,sort:'newest',status:vm.user.role==='Admin'?'Pending':'All'};vm.loadManage(1);}
     else if(view==='catalogue'&&vm.user&&vm.user.role==='Admin'){vm.view=view;vm.catalogueKind='skills';vm.catalogueName='';vm.importFileChanged(null);vm.loadCatalogue();}
     else {vm.view=view;if(view==='search')vm.search(1);}
@@ -128,8 +129,8 @@ app.controller('PortalController',['api','$window',function(api,$window){
   };
   vm.logout=function(){
     if(vm.busy)return;
-    perform(function(){return api.logout();},function(){vm.user=null;vm.manage={items:[],page:1,totalPages:0,totalItems:0};vm.selected=null;vm.form=null;vm.profile=null;vm.view='search';vm.notice='Đã đăng xuất.';})
-      .finally(function(){if(!api.account()){vm.user=null;vm.selected=null;vm.form=null;vm.profile=null;vm.view='search';}});
+    perform(function(){return api.logout();},function(){vm.user=null;vm.manage={items:[],page:1,totalPages:0,totalItems:0};vm.selected=null;vm.form=null;clearCandidatePrivate();vm.view='search';vm.notice='Đã đăng xuất.';})
+      .finally(function(){if(!api.account()){vm.user=null;vm.selected=null;vm.form=null;clearCandidatePrivate();vm.view='search';}});
   };
   function base(){if(!vm.user)return null;return vm.user.role==='Admin'?'/api/admin/jobs':vm.user.role==='Recruiter'?'/api/recruiter/jobs':null;}
   vm.loadManage=function(page){
@@ -225,6 +226,79 @@ app.controller('PortalController',['api','$window',function(api,$window){
       if(api.account())api.account().fullName=data.fullName;vm.user=api.account();vm.notice='Đã lưu hồ sơ của bạn.';
     });
   };
+
+
+  vm.resumeRows=[];vm.resumeFile=null;vm.resumeName='';vm.resumeReturnJob=null;
+  vm.applyJob=null;vm.applyResumeId=null;vm.coverLetter='';vm.applyChoices=[];
+  vm.applications={items:[],page:1,pageSize:12,totalPages:0,totalItems:0};
+  function isCandidate(){return vm.user&&vm.user.role==='Candidate';}
+  function loadResumes(){return api.call('GET','/api/candidate/resumes',null,null,true);}
+  function showResumes(rows){vm.resumeRows=rows.map(function(r){return angular.extend({},r,{editName:r.displayName});});}
+  vm.loadCv=function(){if(!isCandidate())return;return perform(loadResumes,showResumes);};
+  vm.cvFileChanged=function(file){vm.resumeFile=file||null;vm.resumeName='';};
+  vm.cvSize=function(bytes){return (Number(bytes)/1048576).toLocaleString('vi-VN',{maximumFractionDigits:2})+' MB';};
+  vm.uploadCv=function(){
+    if(!isCandidate()||!vm.resumeFile||vm.busy)return;
+    var f=vm.resumeFile;if(f.size<1||f.size>5*1024*1024||!/\.(pdf|docx)$/i.test(f.name)){
+      vm.error='Chọn tệp PDF hoặc DOCX có dung lượng tối đa 5 MB.';return;
+    }
+    var form=new FormData();form.append('file',f);if((vm.resumeName||'').trim())form.append('displayName',vm.resumeName.trim());
+    perform(function(){return api.call('POST','/api/candidate/resumes',form,null,true,{multipart:true}).then(loadResumes);},
+      function(rows){showResumes(rows);vm.resumeFile=null;vm.resumeName='';var input=$window.document.getElementById('cv-file');if(input)input.value='';vm.notice='Đã tải CV an toàn.';});
+  };
+  vm.renameCv=function(row){
+    var name=(row.editName||'').trim();if(!isCandidate()||!name||name.length>100||name===row.displayName)return;
+    perform(function(){return api.call('PUT','/api/candidate/resumes/'+row.resumeId,{displayName:name},null,true).then(loadResumes);},
+      function(rows){showResumes(rows);vm.notice='Đã đổi tên CV.';});
+  };
+  vm.defaultCv=function(row){
+    if(!isCandidate()||row.isDefault||!row.hasFile)return;
+    perform(function(){return api.call('POST','/api/candidate/resumes/'+row.resumeId+'/default',null,null,true).then(loadResumes);},
+      function(rows){showResumes(rows);vm.notice='Đã chọn CV mặc định.';});
+  };
+  vm.deleteCv=function(row){
+    if(!isCandidate()||!$window.confirm('Ẩn CV này khỏi hồ sơ? Đơn tuyển dụng đã nộp trước đó vẫn giữ CV.'))return;
+    perform(function(){return api.call('DELETE','/api/candidate/resumes/'+row.resumeId,null,null,true).then(loadResumes);},
+      function(rows){showResumes(rows);vm.notice='Đã xóa CV khỏi danh sách của bạn.';});
+  };
+  vm.downloadCv=function(row){
+    if(!isCandidate()||!row.hasFile)return;
+    perform(function(){return api.call('GET','/api/candidate/resumes/'+row.resumeId,null,null,true,{blob:true});},function(blob){
+      var url=$window.URL.createObjectURL(blob),a=$window.document.createElement('a');
+      a.href=url;a.download=row.originalName||'CV';$window.document.body.appendChild(a);a.click();a.remove();
+      $window.setTimeout(function(){$window.URL.revokeObjectURL(url);},1000);
+    });
+  };
+  vm.startApply=function(job){
+    if(!job||vm.busy||!isCandidate()||job.alreadyApplied||job.status!=='Approved')return;
+    vm.applyJob=angular.copy(job);vm.applyResumeId=null;vm.coverLetter='';vm.applyChoices=[];
+    perform(loadResumes,function(rows){
+      vm.applyChoices=rows.filter(function(r){return r.hasFile;});
+      if(!vm.applyChoices.length){vm.resumeReturnJob=angular.copy(job);vm.view='resumes';showResumes(rows);vm.notice='Bạn cần tải lên một CV hợp lệ trước khi ứng tuyển.';return;}
+      var defaultCv=vm.applyChoices.find(function(r){return r.isDefault;})||vm.applyChoices[0];
+      vm.applyResumeId=defaultCv.resumeId;vm.resumeReturnJob=null;vm.view='apply';
+    });
+  };
+  vm.resumeToApply=function(){
+    if(!vm.resumeReturnJob||vm.busy)return;
+    var job=vm.resumeReturnJob;vm.resumeReturnJob=null;vm.startApply(job);
+  };
+  vm.submitApplication=function(){
+    if(!isCandidate()||!vm.applyJob||!vm.applyResumeId||vm.busy)return;
+    if(!vm.applyChoices.some(function(x){return x.resumeId===vm.applyResumeId;}))return;
+    var body={jobId:vm.applyJob.jobId,resumeId:vm.applyResumeId,coverLetter:(vm.coverLetter||'').trim()||null};
+    if(!$window.confirm('Nộp hồ sơ ứng tuyển vào tin này?'))return;
+    return perform(function(){return api.call('POST','/api/candidate/applications',body,null,true).catch(function(err){if(err.status===409&&err.data&&err.data.code==='application_duplicate'){vm.detail=angular.copy(vm.applyJob);vm.detail.alreadyApplied=true;vm.applyJob=null;vm.applyResumeId=null;vm.coverLetter='';vm.applyChoices=[];vm.view='detail';}throw err;});},function(data){
+      vm.detail=vm.applyJob;vm.detail.alreadyApplied=true;vm.applyJob=null;vm.applyChoices=[];vm.applyResumeId=null;vm.coverLetter='';vm.view='detail';vm.notice='Đã nộp đơn ứng tuyển thành công.';
+    });
+  };
+  vm.loadApplications=function(page){
+    if(!isCandidate()||page<1||vm.busy)return;
+    perform(function(){return api.call('GET','/api/candidate/applications',null,{page:page,pageSize:12},true);},function(data){vm.applications=data;});
+  };
+  vm.applicationLabel=function(status){return {Applied:'Đã nộp',Screening:'Sàng lọc',Interview:'Phỏng vấn',Offer:'Offer',Hired:'Đã nhận',Rejected:'Bị loại',Withdrawn:'Đã rút'}[status]||status;};
+  function clearCandidatePrivate(){vm.profile=null;vm.resumeRows=[];vm.resumeFile=null;vm.resumeName='';vm.resumeReturnJob=null;
+    vm.applyChoices=[];vm.applyJob=null;vm.coverLetter='';vm.applyResumeId=null;vm.applications={items:[],page:1,pageSize:12,totalPages:0,totalItems:0};}
 
   vm.catalogueKind='skills';vm.catalogueRows=[];vm.catalogueName='';vm.importFile=null;vm.importPreview=null;vm.importResult=null;
   function adminCataloguePath(){return vm.user&&vm.user.role==='Admin'?'/api/admin/catalogue/'+vm.catalogueKind:null;}
