@@ -34,6 +34,7 @@ builder.Services.AddScoped<Accounts>();
 builder.Services.AddScoped<IResumeStore>(_ => new DapperResumeStore(connectionString));
 builder.Services.AddSingleton<PrivatePdfStore>();
 builder.Services.AddScoped<IRecruitingWorkflow>(_ => new DapperRecruitingWorkflow(connectionString));
+CatalogueConfiguration.Register(builder.Services,builder.Configuration,connectionString);
 builder.Services.AddScoped<MailHogMail>();
 builder.Services.AddScoped<ICompanyCrud>(_ => new DapperCompanyCrud(connectionString));
 builder.Services.AddScoped<IRefreshStore>(_ => new DapperRefreshStore(connectionString));
@@ -51,6 +52,7 @@ builder.Services.AddRateLimiter(options =>
 builder.Services.AddSingleton<TimeProvider>(TimeProvider.System);
 builder.Services.AddScoped<IPublicJobRepository>(_ => new DapperPublicJobRepository(connectionString));
 builder.Services.AddScoped<SearchJobs>();
+builder.Services.AddScoped<IPublicJobDetails>(_ => new DapperPublicJobDetails(connectionString));
 
 var app = builder.Build();
 app.Use(async (ctx, next) =>
@@ -70,6 +72,8 @@ if (app.Environment.IsDevelopment())
     app.UseSwagger();
     app.UseSwaggerUI();
 }
+app.UseDefaultFiles();
+app.UseStaticFiles();
 app.UseRouting();
 app.UseRateLimiter();
 app.UseAuthentication();

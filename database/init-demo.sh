@@ -16,5 +16,7 @@ IF SUSER_ID('jobportal_app') IS NULL CREATE LOGIN jobportal_app WITH PASSWORD = 
 ELSE ALTER LOGIN jobportal_app WITH PASSWORD = '${APP_SQL_PASSWORD}';
 IF USER_ID('jobportal_app') IS NULL CREATE USER jobportal_app FOR LOGIN jobportal_app;
 GRANT SELECT, INSERT, UPDATE ON SCHEMA::dbo TO jobportal_app;
+-- Replacing job-skill links is the only physical DELETE required by this workflow.
+GRANT DELETE ON OBJECT::dbo.JobSkills TO jobportal_app;
 SQL
 

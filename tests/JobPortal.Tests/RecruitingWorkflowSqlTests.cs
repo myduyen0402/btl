@@ -50,8 +50,11 @@ public sealed class RecruitingWorkflowSqlTests
         {
             await actual.OpenAsync();
             await using var identity=actual.CreateCommand();
-            identity.CommandText="SELECT DB_NAME();";
-            Assert.Equal(target.InitialCatalog,(string?)await identity.ExecuteScalarAsync());
+            identity.CommandText="SELECT DB_NAME(),CONVERT(nvarchar(128),SERVERPROPERTY('InstanceName'));";
+            await using var identityReader=await identity.ExecuteReaderAsync();
+            Assert.True(await identityReader.ReadAsync());
+            Assert.Equal(target.InitialCatalog,identityReader.GetString(0));
+            Assert.Equal("SQLEXPRESS",identityReader.GetString(1),ignoreCase:true);
         }
         using var anon=fixtureHost.CreateClient();
         using var owner=fixtureHost.CreateClient();
@@ -118,6 +121,11 @@ public sealed class RecruitingWorkflowSqlTests
             }
             var created=await Create("Alpha");string own=$"{jobs}/{created.JobId}";string review=$"/api/admin/jobs/{created.JobId}";
             Assert.Equal("Draft",created.Status);Assert.True(Assert.Single(created.Skills).IsRequired);
+            var publicDetail=$"/api/jobs/{created.JobId}";
+            await Expect(anon.GetAsync(publicDetail),HttpStatusCode.NotFound);
+            await Expect(other.GetAsync(publicDetail),HttpStatusCode.NotFound);
+            await Expect(owner.GetAsync(publicDetail),HttpStatusCode.OK);
+            await Expect(admin.GetAsync(publicDetail),HttpStatusCode.OK);
             await Expect(other.GetAsync(own),HttpStatusCode.NotFound);
             await Expect(other.PutAsJsonAsync(own,Form("Other",skill)),HttpStatusCode.NotFound);
             await Expect(other.PostAsync(own+"/submit",null),HttpStatusCode.NotFound);
@@ -136,6 +144,13 @@ public sealed class RecruitingWorkflowSqlTests
             Assert.Equal(1,await Execute("SELECT COUNT(*) FROM dbo.AuditLogs WHERE ObjectType='Job' AND ObjectId=CONVERT(varchar(20),@id) AND Action='ApproveJob' AND UserId=@actor;",("@id",created.JobId),("@actor",adminId)));
             var visible=(await anon.GetFromJsonAsync<JobPage>($"/api/jobs?keyword={marker}"))!;
             Assert.Equal(1,visible.TotalItems);
+            var detail=(await anon.GetFromJsonAsync<PublicJobDetail>(publicDetail))!;
+            Assert.Equal(created.JobId,detail.JobId);
+            Assert.Equal("Fictional description",detail.Description);
+            Assert.Equal("Fictional requirements",detail.Requirements);
+            Assert.Equal("Fictional benefits",detail.Benefits);
+            Assert.False(detail.AlreadyApplied);
+            Assert.Equal(skill,Assert.Single(detail.Skills).SkillId);
             var revision=Form("Revised",skill) with{Deadline=DateOnly.FromDateTime(created.Deadline)};
             await Expect(owner.PutAsJsonAsync(own,revision),HttpStatusCode.OK);
             Assert.Equal(1,await Execute("SELECT COUNT(*) FROM dbo.Jobs WHERE JobId=@id AND Status='Pending' AND Title=@title;",
@@ -143,6 +158,9 @@ public sealed class RecruitingWorkflowSqlTests
             Assert.Equal(1,await Execute("SELECT COUNT(*) FROM dbo.AuditLogs WHERE ObjectType='Job' AND ObjectId=CONVERT(varchar(20),@id) AND Action='ResubmitEditedJob';",
                 ("@id",created.JobId)));
             Assert.Empty((await anon.GetFromJsonAsync<JobPage>($"/api/jobs?keyword={marker}"))!.Items);
+            await Expect(anon.GetAsync(publicDetail),HttpStatusCode.NotFound);
+            await Expect(other.GetAsync(publicDetail),HttpStatusCode.NotFound);
+            await Expect(owner.GetAsync(publicDetail),HttpStatusCode.OK);
             await Expect(admin.PostAsync(review+"/approve",null),HttpStatusCode.OK);
             Assert.Equal("Approved",(await owner.GetFromJsonAsync<Vacancy>(own))!.Status);
             Assert.Equal(1,(await anon.GetFromJsonAsync<JobPage>($"/api/jobs?keyword={Uri.EscapeDataString(revision.Title)}"))!.TotalItems);
@@ -151,6 +169,11 @@ public sealed class RecruitingWorkflowSqlTests
                 SELECT TOP(1) @job,r.ApplicantId,r.ResumeId,'Interview' FROM dbo.Resumes r ORDER BY r.ResumeId;
                 """,("@job",created.JobId));
             Assert.True(application>0);
+            var appliedUser=await Execute("SELECT p.UserId FROM dbo.Applications a JOIN dbo.Applicants p ON p.ApplicantId=a.ApplicantId WHERE a.ApplicationId=@id;",("@id",application));
+            var detailRepo=new JobPortal.Infrastructure.DapperPublicJobDetails(effective);
+            var vnToday=DateOnly.FromDateTime(DateTimeOffset.UtcNow.ToOffset(TimeSpan.FromHours(7)).DateTime);
+            Assert.True((await detailRepo.FindAsync(created.JobId,vnToday,new(false,null,appliedUser),CancellationToken.None))!.AlreadyApplied);
+            Assert.False((await detailRepo.FindAsync(created.JobId,vnToday,new(false,null,0),CancellationToken.None))!.AlreadyApplied);
             await Execute("""
                 INSERT dbo.ApplicationStatusHistory(ApplicationId,FromStatus,ToStatus,Reason,ChangedBy)
                     VALUES (@application,'Screening','Interview','Fixture history',@actor);
@@ -159,6 +182,10 @@ public sealed class RecruitingWorkflowSqlTests
             await Expect(owner.DeleteAsync(own),HttpStatusCode.Conflict);
             await Expect(owner.PostAsync(own+"/close",null),HttpStatusCode.OK);
             Assert.Equal("Closed",(await owner.GetFromJsonAsync<Vacancy>(own))!.Status);
+            await Expect(anon.GetAsync(publicDetail),HttpStatusCode.NotFound);
+            await Expect(other.GetAsync(publicDetail),HttpStatusCode.NotFound);
+            await Expect(owner.GetAsync(publicDetail),HttpStatusCode.OK);
+            await Expect(admin.GetAsync(publicDetail),HttpStatusCode.OK);
             Assert.Empty((await anon.GetFromJsonAsync<JobPage>($"/api/jobs?keyword={marker}"))!.Items);
             Assert.Equal(1,await Execute("""
                 SELECT COUNT(*) FROM dbo.Applications a JOIN dbo.ApplicationStatusHistory h ON h.ApplicationId=a.ApplicationId
@@ -169,6 +196,13 @@ public sealed class RecruitingWorkflowSqlTests
             var draft=await Create("Keep Draft");
             await Expect(owner.PostAsync($"{jobs}/{locked.JobId}/submit",null),HttpStatusCode.OK);
             await Expect(admin.PostAsync($"/api/admin/jobs/{locked.JobId}/approve",null),HttpStatusCode.OK);
+            var expired=await Create("Expired witness");
+            await Expect(owner.PostAsync($"{jobs}/{expired.JobId}/submit",null),HttpStatusCode.OK);
+            await Expect(admin.PostAsync($"/api/admin/jobs/{expired.JobId}/approve",null),HttpStatusCode.OK);
+            await Execute("UPDATE dbo.Jobs SET Deadline=@past WHERE JobId=@id; SELECT 1;",("@past",vnToday.AddDays(-1).ToDateTime(TimeOnly.MinValue)),("@id",expired.JobId));
+            await Expect(anon.GetAsync($"/api/jobs/{expired.JobId}"),HttpStatusCode.NotFound);
+            await Expect(other.GetAsync($"/api/jobs/{expired.JobId}"),HttpStatusCode.NotFound);
+            await Expect(admin.GetAsync($"/api/jobs/{expired.JobId}"),HttpStatusCode.OK);
             await Expect(owner.PutAsJsonAsync(mine,new{name="Changed "+marker,taxCode=tax}),HttpStatusCode.OK);
             Assert.Equal("Pending",(await owner.GetFromJsonAsync<CompanyProfile>(mine))!.ApprovalStatus);
             Assert.Equal("Approved",(await owner.GetFromJsonAsync<Vacancy>($"{jobs}/{locked.JobId}"))!.Status);

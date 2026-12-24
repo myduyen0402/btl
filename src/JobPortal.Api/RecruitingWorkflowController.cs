@@ -99,7 +99,7 @@ public sealed class RecruitingWorkflowController(IRecruitingWorkflow service, Ti
 
     [Authorize(Roles=AccountRoles.Recruiter + "," + AccountRoles.Admin)]
     [HttpGet("api/recruiting/catalogue")]
-    public async Task<IActionResult> Catalogue(CancellationToken ct) => Ok(await service.CatalogueAsync(ct));
+    public async Task<IActionResult> Catalogue([FromServices] CatalogueCache cache, [FromServices] ICatalogueStore store, CancellationToken ct) => Ok(await cache.ReadAsync(store.ActiveAsync,ct));
 
     [Authorize(Roles=AccountRoles.Recruiter)]
     [HttpGet("api/recruiter/jobs")]
