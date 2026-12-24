@@ -11,6 +11,7 @@
 <button class="brand" ng-click="vm.nav('search')" ng-disabled="vm.busy"><span class="brand-mark">J</span><span>Job<span class="teal">Portal</span></span></button>
 <nav aria-label="Điều hướng">
 <button class="navlink" ng-class="{current:vm.view==='search'||vm.view==='detail'}" ng-click="vm.nav('search')" ng-disabled="vm.busy">Tìm việc</button>
+<button class="navlink" ng-if="vm.user.role==='Candidate'" ng-class="{current:vm.view==='profile'}" ng-click="vm.nav('profile')" ng-disabled="vm.busy">Hồ sơ của tôi</button>
 <button class="navlink" ng-if="vm.user.role==='Admin'||vm.user.role==='Recruiter'" ng-click="vm.nav('manage')" ng-disabled="vm.busy" ng-class="{current:['manage','edit','inspect'].includes(vm.view)}">{{vm.user.role==='Admin'?'Duyệt tuyển dụng':'Tin của tôi'}}</button>
 <button class="navlink" ng-if="vm.user.role==='Admin'" ng-click="vm.nav('catalogue')" ng-disabled="vm.busy" ng-class="{current:vm.view==='catalogue'}">Danh mục</button>
 <button class="navlink" ng-if="!vm.user" ng-click="vm.nav('login')" ng-disabled="vm.busy">Đăng nhập</button>
@@ -82,6 +83,34 @@
 <div class="form-grid"><label class="span-2">Tiêu đề công việc *<input required maxlength="200" ng-model="vm.form.title"></label><label>Ngành nghề *<select required ng-model="vm.form.categoryId" ng-options="c.id as c.name for c in vm.catalogue.categories"><option value="">Chọn ngành nghề</option></select></label><label>Địa điểm<input maxlength="100" ng-model="vm.form.location"></label><label>Cấp bậc *<select required ng-model="vm.form.level" ng-options="l as vm.label(l) for l in vm.levels"></select></label><label>Hình thức *<select required ng-model="vm.form.jobType" ng-options="t as vm.label(t) for t in vm.types"></select></label><label>Số lượng tuyển *<input required type="number" min="1" max="2147483647" step="1" ng-model="vm.form.quantity"></label><label>Hạn nộp *<input type="date" required ng-model="vm.form.deadline"></label><label>Lương tối thiểu (VND)<input type="number" min="0" max="2147483647" step="1" ng-model="vm.form.salaryMin"></label><label>Lương tối đa (VND)<input type="number" min="0" max="2147483647" step="1" ng-model="vm.form.salaryMax"></label><label class="span-2">Mô tả công việc *<textarea required rows="6" maxlength="30000" ng-model="vm.form.description"></textarea></label><label class="span-2">Yêu cầu<textarea rows="4" maxlength="30000" ng-model="vm.form.requirements"></textarea></label><label class="span-2">Quyền lợi<textarea rows="4" maxlength="30000" ng-model="vm.form.benefits"></textarea></label></div>
 <h2>Kỹ năng ({{vm.form.skills.length}}/20)</h2><div class="skill-add"><select aria-label="Chọn kỹ năng" ng-model="vm.skillChoice" ng-options="s.id as s.name for s in vm.catalogue.skills | filter:vm.skillAvailable"><option value="">Chọn kỹ năng mới</option></select><button type="button" class="button outline" ng-click="vm.addSkill()" ng-disabled="!vm.skillChoice||vm.form.skills.length>=20||vm.busy">Thêm</button></div><div class="skill-row" ng-repeat="s in vm.form.skills track by s.skillId"><span>{{s.name}} <small ng-if="!s.isActive">(Ngừng dùng; liên kết cũ vẫn được giữ)</small></span><label class="check"><input type="checkbox" ng-model="s.isRequired">Bắt buộc</label><button class="text-button danger" type="button" ng-click="vm.removeSkill($index)" ng-disabled="vm.busy">Bỏ</button></div>
 <div class="form-actions"><button type="button" class="button outline" ng-click="vm.nav('manage')" ng-disabled="vm.busy">Hủy</button><button class="button" ng-disabled="vm.busy">Lưu tin</button></div></form></section>
+
+<section ng-if="vm.view==='profile'&&vm.user.role==='Candidate'">
+<div class="section-title"><div><div class="eyebrow">KHÔNG GIAN ỨNG VIÊN</div><h1>Hồ sơ của tôi</h1>
+<p>Giới thiệu kinh nghiệm, học vấn và kỹ năng để chuẩn bị ứng tuyển.</p></div></div>
+<div class="panel" ng-if="!vm.profile&&!vm.busy"><p>Chưa hiển thị hồ sơ.</p><button class="button outline" ng-click="vm.loadProfile()">Tải lại</button></div>
+<form class="panel vacancy-form" ng-if="vm.profile" ng-submit="vm.saveProfile()">
+<h2>Thông tin cá nhân</h2><p class="muted">Chỉ bạn và nhà tuyển dụng có đơn ứng tuyển của bạn tại công ty họ mới được xem hồ sơ.</p>
+<div class="form-grid">
+<label>Họ và tên *<input required maxlength="100" autocomplete="name" ng-model="vm.profile.fullName"></label>
+<label>Số điện thoại<input type="tel" maxlength="20" autocomplete="tel" ng-model="vm.profile.phone" placeholder="VD: +84912345678"></label>
+<label>Ngày sinh<input type="date" ng-model="vm.profile.birthDate"></label>
+<label>Tỉnh/thành<input maxlength="100" ng-model="vm.profile.location" placeholder="VD: Hà Nội"></label>
+<label>Vị trí mong muốn<input maxlength="100" ng-model="vm.profile.desiredPosition"></label>
+<label>Lương mong muốn (VND/tháng)<input type="number" min="0" max="2147483647" step="1" ng-model="vm.profile.desiredSalary"></label>
+<label class="span-2">Giới thiệu bản thân<textarea rows="4" maxlength="10000" ng-model="vm.profile.summary"></textarea></label>
+<label class="span-2">Kinh nghiệm làm việc<textarea rows="5" maxlength="10000" ng-model="vm.profile.experience"></textarea></label>
+<label class="span-2">Học vấn<textarea rows="4" maxlength="10000" ng-model="vm.profile.education"></textarea></label>
+</div>
+<h2>Kỹ năng ({{vm.profile.skills.length}}/50)</h2>
+<div class="skill-add"><select aria-label="Chọn kỹ năng hồ sơ" ng-model="vm.profileSkillChoice" ng-options="s.id as s.name for s in vm.profileChoices | filter:vm.profileSkillAvailable"><option value="">Chọn kỹ năng</option></select><button type="button" class="button outline" ng-click="vm.addProfileSkill()" ng-disabled="vm.busy||!vm.profileSkillChoice||vm.profile.skills.length>=50">Thêm kỹ năng</button></div>
+<div class="panel profile-skill" ng-repeat="s in vm.profile.skills track by s.skillId" style="margin-top:0.7rem">
+<strong>{{s.name}} <small class="muted" ng-if="!s.isActive">(Ngừng dùng; liên kết cũ)</small></strong>
+<div class="form-grid" style="margin-top:0.8rem"><label>Mức độ<select ng-model="s.level" required ng-options="l as vm.profileLevelLabel(l) for l in vm.profileLevels"></select></label><label>Số năm kinh nghiệm<input type="number" min="0" max="99.9" step="0.1" ng-model="s.yearsExperience"></label></div>
+<button type="button" class="text-button danger" ng-click="vm.removeProfileSkill($index)" ng-disabled="vm.busy">Bỏ kỹ năng</button>
+</div>
+<div class="form-actions"><button type="button" class="button outline" ng-click="vm.loadProfile()" ng-disabled="vm.busy">Tải lại hồ sơ</button><button class="button" ng-disabled="vm.busy">Lưu hồ sơ</button></div>
+</form></section>
+
 <section ng-if="vm.view==='catalogue'&&vm.user.role==='Admin'"><div class="section-title"><div><div class="eyebrow">QUẢN TRỊ HỆ THỐNG</div><h1>Quản lý danh mục</h1><p>Ngành nghề và kỹ năng sử dụng trong tin tuyển dụng.</p></div><button class="button outline" ng-click="vm.loadCatalogue()" ng-disabled="vm.busy">Làm mới danh mục</button></div>
 <div class="panel"><label>Loại danh mục<select ng-model="vm.catalogueKind" ng-change="vm.loadCatalogue()" ng-disabled="vm.busy"><option value="skills">Kỹ năng</option><option value="categories">Ngành nghề</option></select></label><form class="skill-add" ng-submit="vm.catalogueSave(null)"><input aria-label="Tên mới" placeholder="Nhập tên mới" maxlength="100" required ng-model="vm.catalogueName"><button class="button" ng-disabled="vm.busy">Thêm mục</button></form>
 <div class="table-scroll"><table><thead><tr><th>Mã</th><th>Tên</th><th>Trạng thái</th><th>Thao tác</th></tr></thead><tbody><tr ng-repeat="row in vm.catalogueRows track by row.id"><td>#{{row.id}}</td><td><input aria-label="Tên danh mục" maxlength="100" ng-model="row.editName" ng-disabled="vm.busy||!row.isActive"></td><td><span class="badge" ng-class="row.isActive?'state-Approved':'state-Closed'">{{row.isActive?'Đang dùng':'Ngừng dùng'}}</span></td><td><button class="button small outline" ng-click="vm.catalogueSave(row)" ng-disabled="vm.busy||!row.isActive||!row.editName||row.name===row.editName">Đổi tên</button> <button class="button outline small danger" ng-click="vm.retireCatalogue(row)" ng-disabled="vm.busy||!row.isActive">Ngừng dùng</button></td></tr></tbody></table></div><p class="muted" ng-if="!vm.catalogueRows.length&&!vm.busy">Không có mục nào.</p></div>

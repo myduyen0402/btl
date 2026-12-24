@@ -18,5 +18,6 @@ IF USER_ID('jobportal_app') IS NULL CREATE USER jobportal_app FOR LOGIN jobporta
 GRANT SELECT, INSERT, UPDATE ON SCHEMA::dbo TO jobportal_app;
 -- Replacing job-skill links is the only physical DELETE required by this workflow.
 GRANT DELETE ON OBJECT::dbo.JobSkills TO jobportal_app;
+GRANT DELETE ON OBJECT::dbo.ApplicantSkills TO jobportal_app;
 SQL
 

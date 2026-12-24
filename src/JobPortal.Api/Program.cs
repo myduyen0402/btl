@@ -53,6 +53,7 @@ builder.Services.AddSingleton<TimeProvider>(TimeProvider.System);
 builder.Services.AddScoped<IPublicJobRepository>(_ => new DapperPublicJobRepository(connectionString));
 builder.Services.AddScoped<SearchJobs>();
 builder.Services.AddScoped<IPublicJobDetails>(_ => new DapperPublicJobDetails(connectionString));
+builder.Services.AddScoped<IApplicantProfiles>(_ => new DapperApplicantProfiles(connectionString));
 
 var app = builder.Build();
 app.Use(async (ctx, next) =>

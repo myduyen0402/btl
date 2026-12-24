@@ -90,13 +90,14 @@ app.controller('PortalController',['api','$window',function(api,$window){
     vm.busy=true;vm.error='';vm.notice='';
     return action().then(function(data){if(ticket===runId){vm.user=api.account();if(after)after(data);}})
       .catch(function(err){if(ticket!==runId)return;vm.user=api.account();vm.error=error(err);
-        if(err.status===401&&!vm.user&&['manage','edit','inspect','catalogue'].indexOf(vm.view)>=0){vm.view='login';}
+        if(err.status===401&&!vm.user&&['manage','edit','inspect','catalogue','profile'].indexOf(vm.view)>=0){vm.profile=null;vm.view='login';}
       }).finally(function(){if(ticket===runId)vm.busy=false;});
   }
   function params(source){var output={};Object.keys(source).forEach(function(k){var v=source[k];if(v!==null&&v!==undefined&&v!==''&&(!Array.isArray(v)||v.length))output[k]=v;});return output;}
   vm.nav=function(view){
-    if(vm.busy)return;vm.error='';vm.notice='';vm.detail=null;vm.selected=null;
-    if(view==='manage'){if(!vm.user||!['Admin','Recruiter'].includes(vm.user.role)){vm.view='login';return;}vm.view=view;vm.manageFilter={page:1,pageSize:12,sort:'newest',status:vm.user.role==='Admin'?'Pending':'All'};vm.loadManage(1);}
+    if(vm.busy)return;vm.error='';vm.notice='';vm.detail=null;vm.selected=null;vm.profile=null;
+    if(view==='profile'){if(!vm.user||vm.user.role!=='Candidate'){vm.view='login';return;}vm.view=view;vm.loadProfile();}
+    else if(view==='manage'){if(!vm.user||!['Admin','Recruiter'].includes(vm.user.role)){vm.view='login';return;}vm.view=view;vm.manageFilter={page:1,pageSize:12,sort:'newest',status:vm.user.role==='Admin'?'Pending':'All'};vm.loadManage(1);}
     else if(view==='catalogue'&&vm.user&&vm.user.role==='Admin'){vm.view=view;vm.catalogueKind='skills';vm.catalogueName='';vm.importFileChanged(null);vm.loadCatalogue();}
     else {vm.view=view;if(view==='search')vm.search(1);}
   };
@@ -127,8 +128,8 @@ app.controller('PortalController',['api','$window',function(api,$window){
   };
   vm.logout=function(){
     if(vm.busy)return;
-    perform(function(){return api.logout();},function(){vm.user=null;vm.manage={items:[],page:1,totalPages:0,totalItems:0};vm.selected=null;vm.form=null;vm.view='search';vm.notice='Đã đăng xuất.';})
-      .finally(function(){if(!api.account()){vm.user=null;vm.selected=null;vm.form=null;vm.view='search';}});
+    perform(function(){return api.logout();},function(){vm.user=null;vm.manage={items:[],page:1,totalPages:0,totalItems:0};vm.selected=null;vm.form=null;vm.profile=null;vm.view='search';vm.notice='Đã đăng xuất.';})
+      .finally(function(){if(!api.account()){vm.user=null;vm.selected=null;vm.form=null;vm.profile=null;vm.view='search';}});
   };
   function base(){if(!vm.user)return null;return vm.user.role==='Admin'?'/api/admin/jobs':vm.user.role==='Recruiter'?'/api/recruiter/jobs':null;}
   vm.loadManage=function(page){
@@ -193,6 +194,38 @@ app.controller('PortalController',['api','$window',function(api,$window){
       else{vm.selected=data;vm.view='inspect';}
     });
   };
+
+  vm.profile=null;vm.profileChoices=[];vm.profileSkillChoice=null;vm.profileLevels=['Basic','Good','Expert'];
+  vm.profileLevelLabel=function(level){return {Basic:'Cơ bản',Good:'Khá',Expert:'Thành thạo'}[level]||level;};
+  vm.loadProfile=function(){
+    if(!vm.user||vm.user.role!=='Candidate')return;
+    vm.profile=null;vm.profileSkillChoice=null;
+    perform(function(){return api.call('GET','/api/jobs/catalogue',null,null,false).then(function(c){
+      vm.profileChoices=c.skills;return api.call('GET','/api/candidate/profile',null,null,true);
+    });},function(data){vm.profile=angular.copy(data);vm.profile.birthDate=dateObject(data.birthDate);});
+  };
+  vm.profileSkillAvailable=function(s){return vm.profile&&!vm.profile.skills.some(function(x){return x.skillId===s.id;});};
+  vm.addProfileSkill=function(){
+    if(!vm.profile||!vm.profileSkillChoice||vm.profile.skills.length>=50)return;
+    var s=vm.profileChoices.find(function(x){return x.id===vm.profileSkillChoice;});
+    if(s&&vm.profileSkillAvailable(s))vm.profile.skills.push({skillId:s.id,name:s.name,isActive:true,level:'Basic',yearsExperience:null});
+    vm.profileSkillChoice=null;
+  };
+  vm.removeProfileSkill=function(index){if(!vm.busy&&vm.profile)vm.profile.skills.splice(index,1);};
+  vm.saveProfile=function(){
+    if(!vm.profile||!vm.user||vm.user.role!=='Candidate'||vm.busy)return;
+    var f=vm.profile;
+    var input={fullName:f.fullName,phone:f.phone||null,birthDate:dateText(f.birthDate),location:f.location||null,
+      summary:f.summary||null,desiredPosition:f.desiredPosition||null,desiredSalary:f.desiredSalary==null?null:f.desiredSalary,
+      experience:f.experience||null,education:f.education||null,skills:f.skills.map(function(s){
+        return {skillId:s.skillId,level:s.level,yearsExperience:s.yearsExperience==null?null:s.yearsExperience};
+      })};
+    perform(function(){return api.call('PUT','/api/candidate/profile',input,null,true);},function(data){
+      vm.profile=angular.copy(data);vm.profile.birthDate=dateObject(data.birthDate);
+      if(api.account())api.account().fullName=data.fullName;vm.user=api.account();vm.notice='Đã lưu hồ sơ của bạn.';
+    });
+  };
+
   vm.catalogueKind='skills';vm.catalogueRows=[];vm.catalogueName='';vm.importFile=null;vm.importPreview=null;vm.importResult=null;
   function adminCataloguePath(){return vm.user&&vm.user.role==='Admin'?'/api/admin/catalogue/'+vm.catalogueKind:null;}
   function showCatalogue(data){vm.catalogueRows=data.map(function(r){return angular.extend({},r,{editName:r.name});});}
