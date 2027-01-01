@@ -2,7 +2,6 @@ using System.Net;
 using System.Net.Http.Headers;
 using System.Security.Claims;
 using System.Text.Encodings.Web;
-using JobPortal.Application;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
@@ -89,4 +88,3 @@ public sealed class ResumeAccessHttpTests
             (100,ResumeAccessKind.RecruiterApplication,15),(1,ResumeAccessKind.Admin,7)},access.Calls);
     }
 }
-

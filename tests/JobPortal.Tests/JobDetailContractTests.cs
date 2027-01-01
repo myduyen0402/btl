@@ -1,6 +1,5 @@
 using System.Net;
 using System.Net.Http.Json;
-using JobPortal.Application;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;

@@ -1,4 +1,4 @@
-param([string]$BaseUrl = 'http://localhost:5182')
+param([string]$BaseUrl = 'http://localhost:5282')
 $ErrorActionPreference = 'Stop'
 if (([uri]$BaseUrl).Host -notin @('localhost','127.0.0.1','::1')) { throw 'Use the local API.' }
 
@@ -12,7 +12,7 @@ function EqIds($expected, $actual, [string]$label) {
     Require (($expected -join ',') -ceq ($actual -join ',')) "$label result differs from SQL."
     Write-Output "PASS: $label"
 }
-$connection = New-Object System.Data.SqlClient.SqlConnection 'Server=localhost;Database=JobPortalDb;Integrated Security=True;TrustServerCertificate=True;Connect Timeout=5;Application Name=JobPortalReadOnlySmoke'
+$connection = New-Object System.Data.SqlClient.SqlConnection 'Server=localhost;Database=JobPortalDb_3Layers;Integrated Security=True;TrustServerCertificate=True;Connect Timeout=5;Application Name=JobPortalReadOnlySmoke'
 try {
     $connection.Open()
     $sql = $connection.CreateCommand()

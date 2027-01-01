@@ -4,7 +4,6 @@ using System.Net.Http.Json;
 using System.Security.Cryptography;
 using System.Text.Json;
 using JobPortal.Api;
-using JobPortal.Application;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
@@ -171,8 +170,3 @@ public sealed class AccountTests
         }
     }
 }
-
-
-
-
-

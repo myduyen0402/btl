@@ -1,6 +1,4 @@
 using Dapper;
-using JobPortal.Application;
-using JobPortal.Infrastructure;
 using Microsoft.Data.SqlClient;
 
 namespace JobPortal.Tests;

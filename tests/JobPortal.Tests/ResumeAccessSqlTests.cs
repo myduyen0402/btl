@@ -1,6 +1,4 @@
 using Dapper;
-using JobPortal.Application;
-using JobPortal.Infrastructure;
 using Microsoft.Data.SqlClient;
 using System.Security.Cryptography;
 
@@ -117,4 +115,3 @@ public sealed class ResumeAccessSqlTests
         }
     }
 }
-

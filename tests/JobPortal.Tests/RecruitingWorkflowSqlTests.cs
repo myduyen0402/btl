@@ -3,7 +3,6 @@ using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Security.Cryptography;
 using JobPortal.Api;
-using JobPortal.Application;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.Configuration;
@@ -170,7 +169,7 @@ public sealed class RecruitingWorkflowSqlTests
                 """,("@job",created.JobId));
             Assert.True(application>0);
             var appliedUser=await Execute("SELECT p.UserId FROM dbo.Applications a JOIN dbo.Applicants p ON p.ApplicantId=a.ApplicantId WHERE a.ApplicationId=@id;",("@id",application));
-            var detailRepo=new JobPortal.Infrastructure.DapperPublicJobDetails(effective);
+            var detailRepo=new JobPortal.DAL.DapperPublicJobDetails(effective);
             var vnToday=DateOnly.FromDateTime(DateTimeOffset.UtcNow.ToOffset(TimeSpan.FromHours(7)).DateTime);
             Assert.True((await detailRepo.FindAsync(created.JobId,vnToday,new(false,null,appliedUser),CancellationToken.None))!.AlreadyApplied);
             Assert.False((await detailRepo.FindAsync(created.JobId,vnToday,new(false,null,0),CancellationToken.None))!.AlreadyApplied);

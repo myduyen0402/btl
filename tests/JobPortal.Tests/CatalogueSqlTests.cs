@@ -1,6 +1,5 @@
 using ClosedXML.Excel;
 using JobPortal.Api;
-using JobPortal.Application;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Data.SqlClient;
@@ -161,4 +160,3 @@ public sealed class CatalogueSqlTests
         }
     }
 }
-

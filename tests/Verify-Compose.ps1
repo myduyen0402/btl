@@ -1,5 +1,5 @@
 param(
-    [string]$EnvFile = (Join-Path $env:LOCALAPPDATA 'JobPortal\Compose\demo.env')
+    [string]$EnvFile = (Join-Path (Split-Path -Parent $PSScriptRoot) '.env')
 )
 $ErrorActionPreference = 'Stop'
 Set-Location (Split-Path -Parent $PSScriptRoot)
@@ -16,10 +16,10 @@ if (-not $init -or ( & $d --context desktop-linux inspect --format '{{.State.Sta
 }
 $redis = & $d @compose exec -T redis redis-cli ping
 if ($LASTEXITCODE -ne 0 -or $redis -ne 'PONG') { throw 'Redis is not ready.' }
-$swagger = Invoke-WebRequest 'http://localhost:5185/swagger/index.html' -UseBasicParsing -TimeoutSec 10
-$ready = Invoke-WebRequest 'http://localhost:5185/health/ready' -UseBasicParsing -TimeoutSec 10
-$jobs = Invoke-RestMethod 'http://localhost:5185/api/jobs?pageSize=1' -TimeoutSec 10
-$mail = Invoke-RestMethod 'http://127.0.0.1:8025/api/v2/messages' -TimeoutSec 10
+$swagger = Invoke-WebRequest 'http://localhost:5285/swagger/index.html' -UseBasicParsing -TimeoutSec 10
+$ready = Invoke-WebRequest 'http://localhost:5285/health/ready' -UseBasicParsing -TimeoutSec 10
+$jobs = Invoke-RestMethod 'http://localhost:5285/api/jobs?pageSize=1' -TimeoutSec 10
+$mail = Invoke-RestMethod 'http://127.0.0.1:8125/api/v2/messages' -TimeoutSec 10
 if ($swagger.StatusCode -ne 200 -or $ready.StatusCode -ne 200 -or $null -eq $jobs.totalItems -or $null -eq $mail.total) {
     throw 'One or more service checks failed.'
 }

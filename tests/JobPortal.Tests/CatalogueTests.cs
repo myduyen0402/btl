@@ -1,6 +1,5 @@
 using ClosedXML.Excel;
 using JobPortal.Api;
-using JobPortal.Application;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.Caching.Distributed;
@@ -162,4 +161,3 @@ public sealed class CatalogueTests
         Assert.Contains("/api/admin/catalogue/skills/import",await swagger.Content.ReadAsStringAsync());
     }
 }
-

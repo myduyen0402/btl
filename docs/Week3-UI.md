@@ -14,6 +14,6 @@
 - Không có thay đổi vào database chính. Test dữ liệu giả không phải dữ liệu người dùng.
 
 ## Chạy
-Từ VS Code terminal ở thư mục mã nguồn: `dotnet run --project src/JobPortal.Api -- --urls http://localhost:5182` (Development theo README). Website tại /; Swagger tại /swagger/index.html. Mở SQL Server đang sử dụng đúng database. Nếu muốn Redis native, cấu hình ConnectionStrings__Redis đến địa chỉ test riêng; không dùng Redis lưu dữ liệu riêng tư. Trong Compose, cấu hình Redis đã có.
+Từ VS Code terminal ở thư mục mã nguồn: `dotnet run --project API -- --urls http://localhost:5282` (Development theo README). Website tại /; Swagger tại /swagger/index.html. Mở SQL Server đang sử dụng đúng database. Nếu muốn Redis native, cấu hình ConnectionStrings__Redis đến địa chỉ test riêng; không dùng Redis lưu dữ liệu riêng tư. Trong Compose, cấu hình Redis đã có.
 
 Khi demo: đăng nhập Recruiter đã có công ty Active, tạo tin; gửi duyệt; đăng nhập Admin, mở Duyệt tuyển dụng và phê duyệt; khách mở lại tìm kiếm. CV/apply, phỏng vấn/offer làm tuần sau. Không chạy seed lại.

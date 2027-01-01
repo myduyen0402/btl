@@ -3,7 +3,6 @@ using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text;
 using JobPortal.Api;
-using JobPortal.Application;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc.Testing;
@@ -141,4 +140,3 @@ public sealed class PasswordUnitTests
         Assert.False(current.Verify(hash[3..],secret,out _)); // fixture-style unmarked hash is not accepted
     }
 }
-

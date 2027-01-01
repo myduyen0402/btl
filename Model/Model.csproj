@@ -1,0 +1,3 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><AssemblyName>JobPortal.Model</AssemblyName><RootNamespace>JobPortal.Model</RootNamespace></PropertyGroup>
+</Project>

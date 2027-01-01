@@ -1,5 +1,5 @@
 /* =====================================================================
-   JobPortalDb - Script tao co so du lieu (SQL Server 2019/2022)
+   JobPortalDb_3Layers - Script tao co so du lieu (SQL Server 2019/2022)
    De tai 14: He thong quan ly viec lam truc tuyen (Job Portal)
    Khop voi ERD (Hinh 3-2). Ghi chu doi ten so voi hinh ve:
      - Bang so nhieu: User -> Users, Company -> Companies, ...
@@ -11,10 +11,10 @@
    Script chay lai duoc (idempotent): chi tao doi tuong neu chua ton tai.
    ===================================================================== */
 
-IF DB_ID(N'JobPortalDb') IS NULL
-    CREATE DATABASE JobPortalDb COLLATE Vietnamese_CI_AS;
+IF DB_ID(N'JobPortalDb_3Layers') IS NULL
+    CREATE DATABASE JobPortalDb_3Layers COLLATE Vietnamese_CI_AS;
 GO
-USE JobPortalDb;
+USE JobPortalDb_3Layers;
 GO
 
 /* ---------- 1. COMPANIES ---------- */
@@ -381,5 +381,5 @@ FROM (VALUES
 WHERE NOT EXISTS (SELECT 1 FROM dbo.Settings s WHERE s.SettingKey = v.k);
 GO
 
-PRINT N'JobPortalDb: tao schema thanh cong.';
+PRINT N'JobPortalDb_3Layers: tao schema thanh cong.';
 GO

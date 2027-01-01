@@ -1,5 +1,4 @@
 using JobPortal.Api;
-using JobPortal.Application;
 using Microsoft.Extensions.Caching.StackExchangeRedis;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;

@@ -8,10 +8,11 @@ if [[ ! "$APP_SQL_PASSWORD" =~ ^[A-Za-z0-9_@!#%+.-]{16,80}$ ]]; then
 fi
 sql() { /opt/mssql-tools18/bin/sqlcmd -S sqlserver -U sa -C -b -I "$@"; }
 sql -i /bootstrap/01_schema.sql
-if [[ "$(sql -d JobPortalDb -h -1 -W -Q "SET NOCOUNT ON; SELECT COUNT(*) FROM dbo.Users;" | tr -d '\r[:space:]')" == '0' ]]; then
+sql -i /bootstrap/03_application_exports.sql
+if [[ "$(sql -d JobPortalDb_3Layers -h -1 -W -Q "SET NOCOUNT ON; SELECT COUNT(*) FROM dbo.Users;" | tr -d '\r[:space:]')" == '0' ]]; then
   sql -i /bootstrap/02_seed.sql
 fi
-sql -d JobPortalDb <<SQL
+sql -d JobPortalDb_3Layers <<SQL
 IF SUSER_ID('jobportal_app') IS NULL CREATE LOGIN jobportal_app WITH PASSWORD = '${APP_SQL_PASSWORD}', CHECK_POLICY = ON;
 ELSE ALTER LOGIN jobportal_app WITH PASSWORD = '${APP_SQL_PASSWORD}';
 IF USER_ID('jobportal_app') IS NULL CREATE USER jobportal_app FOR LOGIN jobportal_app;

@@ -6,7 +6,6 @@ using System.Security.Claims;
 using System.Text;
 using System.Text.Encodings.Web;
 using JobPortal.Api;
-using JobPortal.Application;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
@@ -53,8 +52,7 @@ public sealed class ResumeManagementTests
     }
 
     private static string DirectoryName()=>Path.Combine(Path.GetTempPath(),"jobportal-cv-test-"+Guid.NewGuid().ToString("N"));
-    private static PrivatePdfStore Store(string path)=>new(new ConfigurationBuilder()
-        .AddInMemoryCollection(new Dictionary<string,string?>{{"ResumeStorage:Path",path}}).Build(),new TestEnvironment());
+    private static PrivatePdfStore Store(string path) { var env=new TestEnvironment(); return new PrivatePdfStore(path,env.ContentRootPath,env.WebRootPath); }
 
     private static void Cleanup(string path)
     {
@@ -274,4 +272,3 @@ public sealed class ResumeManagementTests
         finally{Cleanup(path);}
     }
 }
-

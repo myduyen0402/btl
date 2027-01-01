@@ -1,5 +1,3 @@
-using JobPortal.Application;
-using JobPortal.Domain;
 
 namespace JobPortal.Tests;
 

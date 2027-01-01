@@ -600,122 +600,77 @@
       </root>
     </mxGraphModel>
   </diagram>
-  <diagram id="dg4" name="Hình 3-4 Kiến trúc tổng thể">
-    <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1500" pageHeight="1090" math="0" shadow="0">
-      <root>
-        <mxCell id="0" />
-        <mxCell id="1" parent="0" />
-        <mxCell id="docker" value="Docker Compose (api • sqlserver • redis • mailhog)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#555555;verticalAlign=top;align=left;spacingLeft=12;spacingTop=2;fontStyle=1;fontSize=15;fontFamily=Arial;container=0;" vertex="1" parent="1">
-          <mxGeometry x="40" y="270" width="1420" height="780" as="geometry" />
-        </mxCell>
-        <mxCell id="be" value="ASP.NET Core 8 Web API – Clean Architecture (4 tầng)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#82b366;verticalAlign=top;align=left;spacingLeft=12;spacingTop=2;fontStyle=1;fontSize=14;fontFamily=Arial;container=0;" vertex="1" parent="1">
-          <mxGeometry x="80" y="320" width="800" height="690" as="geometry" />
-        </mxCell>
-        <mxCell id="users" value="&lt;b&gt;Người dùng&lt;/b&gt;&lt;br&gt;Ứng viên • Nhà tuyển dụng • Admin" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontSize=14;fontFamily=Arial;fontColor=#000000;" vertex="1" parent="1">
-          <mxGeometry x="490" y="20" width="520" height="64" as="geometry" />
-        </mxCell>
-        <mxCell id="front" value="&lt;b&gt;Web Front-end (HTML, CSS, JavaScript, AngularJS)&lt;/b&gt;&lt;br&gt;Giao diện theo vai trò • Interceptor gắn Bearer token" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=14;fontFamily=Arial;fontColor=#000000;" vertex="1" parent="1">
-          <mxGeometry x="490" y="130" width="520" height="84" as="geometry" />
-        </mxCell>
-        <mxCell id="ci" value="&lt;b&gt;GitHub Actions (CI)&lt;/b&gt;&lt;br&gt;restore • build • test • docker build" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontSize=14;fontFamily=Arial;fontColor=#000000;" vertex="1" parent="1">
-          <mxGeometry x="1130" y="130" width="300" height="84" as="geometry" />
-        </mxCell>
-        <mxCell id="api" value="&lt;b&gt;Presentation – Api&lt;/b&gt;&lt;br&gt;Controllers • JWT + RBAC/Policy • Rate limit • CORS&lt;br&gt;Global exception (ProblemDetails) • Serilog + CorrelationId&lt;br&gt;Swagger • Health checks" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=13;fontFamily=Arial;fontColor=#000000;" vertex="1" parent="1">
-          <mxGeometry x="120" y="370" width="480" height="150" as="geometry" />
-        </mxCell>
-        <mxCell id="worker" value="&lt;b&gt;Tác vụ nền (BackgroundService)&lt;/b&gt;&lt;br&gt;Đóng tin hết hạn • Hết hạn offer • Nhắc lịch phỏng vấn • Gửi email" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=12;fontFamily=Arial;fontColor=#000000;" vertex="1" parent="1">
-          <mxGeometry x="640" y="370" width="200" height="150" as="geometry" />
-        </mxCell>
-        <mxCell id="app" value="&lt;b&gt;Application&lt;/b&gt;&lt;br&gt;Use cases / Services • DTO • FluentValidation&lt;br&gt;Interface: IRepository, IEmailService,&lt;br&gt;ICacheService, IFileStorage" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=13;fontFamily=Arial;fontColor=#000000;" vertex="1" parent="1">
-          <mxGeometry x="120" y="580" width="480" height="150" as="geometry" />
-        </mxCell>
-        <mxCell id="domain" value="&lt;b&gt;Domain&lt;/b&gt;&lt;br&gt;Entities • Quy tắc nghiệp vụ • State machine (tin, đơn, lịch, offer)" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=12;fontFamily=Arial;fontColor=#000000;" vertex="1" parent="1">
-          <mxGeometry x="640" y="580" width="200" height="150" as="geometry" />
-        </mxCell>
-        <mxCell id="infra" value="&lt;b&gt;Infrastructure&lt;/b&gt;&lt;br&gt;Dapper Repositories (truy vấn tham số, transaction) • Redis cache (cache-aside)&lt;br&gt;SMTP client • File storage (lưu ngoài web root) • Audit log writer" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=13;fontFamily=Arial;fontColor=#000000;" vertex="1" parent="1">
-          <mxGeometry x="120" y="800" width="720" height="150" as="geometry" />
-        </mxCell>
-        <mxCell id="sql" value="&lt;b&gt;SQL Server&lt;/b&gt;&lt;br&gt;Dữ liệu quan hệ, ràng buộc, chỉ mục" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=14;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=13;fontFamily=Arial;fontColor=#000000;" vertex="1" parent="1">
-          <mxGeometry x="1050" y="400" width="330" height="100" as="geometry" />
-        </mxCell>
-        <mxCell id="redis" value="&lt;b&gt;Redis&lt;/b&gt;&lt;br&gt;Cache danh mục, gợi ý, báo cáo" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=14;fillColor=#f8cecc;strokeColor=#b85450;fontSize=13;fontFamily=Arial;fontColor=#000000;" vertex="1" parent="1">
-          <mxGeometry x="1050" y="550" width="330" height="100" as="geometry" />
-        </mxCell>
-        <mxCell id="mail" value="&lt;b&gt;Mailhog / SMTP&lt;/b&gt;&lt;br&gt;Email thông báo" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=13;fontFamily=Arial;fontColor=#000000;" vertex="1" parent="1">
-          <mxGeometry x="1050" y="700" width="330" height="100" as="geometry" />
-        </mxCell>
-        <mxCell id="files" value="&lt;b&gt;Kho lưu CV (volume)&lt;/b&gt;&lt;br&gt;Ngoài thư mục web, chỉ truy cập qua API có xác thực" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=14;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=13;fontFamily=Arial;fontColor=#000000;" vertex="1" parent="1">
-          <mxGeometry x="1050" y="850" width="330" height="100" as="geometry" />
-        </mxCell>
-        <mxCell id="ed0" value="" style="html=1;rounded=0;endFill=1;startFill=1;strokeColor=#333333;fontSize=12;fontFamily=Arial;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;exitPerimeter=0;entryX=0.5;entryY=0;entryPerimeter=0;startArrow=none;endArrow=block;endSize=12;startSize=12;" edge="1" parent="1" source="users" target="front">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="ed1" value="HTTPS / JSON (REST)" style="html=1;rounded=0;endFill=1;startFill=1;strokeColor=#333333;fontSize=12;fontFamily=Arial;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;exitPerimeter=0;entryX=0.5;entryY=0;entryPerimeter=0;startArrow=none;endArrow=block;endSize=12;startSize=12;" edge="1" parent="1" source="front" target="api">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="750" y="250" />
-              <mxPoint x="360" y="250" />
-            </Array>
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="ed2" value="build &amp; deploy" style="html=1;rounded=0;endFill=1;startFill=1;strokeColor=#333333;fontSize=12;fontFamily=Arial;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;exitPerimeter=0;entryX=0.873;entryY=0;entryPerimeter=0;startArrow=none;endArrow=block;endSize=12;startSize=12;" edge="1" parent="1" source="ci" target="docker">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="ed3" value="gọi use case" style="html=1;rounded=0;endFill=1;startFill=1;strokeColor=#333333;fontSize=12;fontFamily=Arial;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;exitPerimeter=0;entryX=0.5;entryY=0;entryPerimeter=0;startArrow=none;endArrow=block;endSize=12;startSize=12;" edge="1" parent="1" source="api" target="app">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="ed4" value="gọi use case" style="html=1;rounded=0;endFill=1;startFill=1;strokeColor=#333333;fontSize=12;fontFamily=Arial;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;exitPerimeter=0;entryX=0.82;entryY=0;entryPerimeter=0;startArrow=none;endArrow=block;endSize=12;startSize=12;" edge="1" parent="1" source="worker" target="app">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="740" y="550" />
-              <mxPoint x="514" y="550" />
-            </Array>
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="ed5" value="dùng" style="html=1;rounded=0;endFill=1;startFill=1;strokeColor=#333333;fontSize=12;fontFamily=Arial;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;exitPerimeter=0;entryX=0;entryY=0.5;entryPerimeter=0;startArrow=none;endArrow=block;endSize=12;startSize=12;" edge="1" parent="1" source="app" target="domain">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="ed6" value="triển khai interface" style="html=1;rounded=0;endFill=1;startFill=1;strokeColor=#333333;fontSize=12;fontFamily=Arial;labelBackgroundColor=#ffffff;exitX=0.5;exitY=0;exitPerimeter=0;entryX=0.5;entryY=1;entryPerimeter=0;dashed=1;startArrow=none;endArrow=open;endSize=12;startSize=12;" edge="1" parent="1" source="infra" target="app">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="ed7" value="dùng thực thể" style="html=1;rounded=0;endFill=1;startFill=1;strokeColor=#333333;fontSize=12;fontFamily=Arial;labelBackgroundColor=#ffffff;exitX=0.82;exitY=0;exitPerimeter=0;entryX=0.5;entryY=1;entryPerimeter=0;startArrow=none;endArrow=block;endSize=12;startSize=12;" edge="1" parent="1" source="infra" target="domain">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="ed8" value="Đọc / ghi" style="html=1;rounded=0;endFill=1;startFill=1;strokeColor=#333333;fontSize=12;fontFamily=Arial;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;exitPerimeter=0;entryX=0;entryY=0.5;entryPerimeter=0;startArrow=none;endArrow=block;endSize=12;startSize=12;" edge="1" parent="1" source="infra" target="sql">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="950" y="875" />
-              <mxPoint x="950" y="450" />
-            </Array>
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="ed9" value="Cache" style="html=1;rounded=0;endFill=1;startFill=1;strokeColor=#333333;fontSize=12;fontFamily=Arial;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;exitPerimeter=0;entryX=0;entryY=0.5;entryPerimeter=0;startArrow=none;endArrow=block;endSize=12;startSize=12;" edge="1" parent="1" source="infra" target="redis">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="950" y="875" />
-              <mxPoint x="950" y="600" />
-            </Array>
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="ed10" value="Gửi email" style="html=1;rounded=0;endFill=1;startFill=1;strokeColor=#333333;fontSize=12;fontFamily=Arial;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;exitPerimeter=0;entryX=0;entryY=0.5;entryPerimeter=0;startArrow=none;endArrow=block;endSize=12;startSize=12;" edge="1" parent="1" source="infra" target="mail">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="950" y="875" />
-              <mxPoint x="950" y="750" />
-            </Array>
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="ed11" value="Lưu / đọc file" style="html=1;rounded=0;endFill=1;startFill=1;strokeColor=#333333;fontSize=12;fontFamily=Arial;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;exitPerimeter=0;entryX=0;entryY=0.5;entryPerimeter=0;startArrow=none;endArrow=block;endSize=12;startSize=12;" edge="1" parent="1" source="infra" target="files">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="950" y="875" />
-              <mxPoint x="950" y="900" />
-            </Array>
-          </mxGeometry>
-        </mxCell>
-      </root>
-    </mxGraphModel>
-  </diagram>
+  <diagram id="dg4" name="Hình 3-4 Kiến trúc tổng thể 3 lớp">
+  <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1300" pageHeight="1050" math="0" shadow="0">
+    <root>
+      <mxCell id="0" />
+      <mxCell id="1" parent="0" />
+      <mxCell id="title" value="&lt;b&gt;KIẾN TRÚC JOB PORTAL – MÔ HÌNH 3 LỚP&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#ffffff;strokeColor=#ffffff;fontFamily=Arial;fontSize=16;strokeWidth=2;fontSize=22;" vertex="1" parent="1">
+        <mxGeometry x="60" y="25" width="1180" height="45" as="geometry" />
+      </mxCell>
+      <mxCell id="ui" value="&lt;b&gt;Người dùng • AngularJS / Swagger / Postman&lt;/b&gt;&lt;br&gt;Ứng viên | Nhà tuyển dụng | Admin" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#e2e8f0;strokeColor=#64748b;fontFamily=Arial;fontSize=16;strokeWidth=2;" vertex="1" parent="1">
+        <mxGeometry x="260" y="90" width="660" height="80" as="geometry" />
+      </mxCell>
+      <mxCell id="api" value="&lt;b&gt;1. API — Lớp giao tiếp (Presentation)&lt;/b&gt;&lt;br&gt;Controllers · HTTP · JWT/RBAC · Swagger · Middleware" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#dbeafe;strokeColor=#2563eb;fontFamily=Arial;fontSize=16;strokeWidth=2;" vertex="1" parent="1">
+        <mxGeometry x="180" y="225" width="680" height="110" as="geometry" />
+      </mxCell>
+      <mxCell id="bll" value="&lt;b&gt;2. BLL — Lớp xử lý nghiệp vụ&lt;/b&gt;&lt;br&gt;Services · quy tắc nghiệp vụ · CV · workflow · xuất Excel · tác vụ nền" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#dcfce7;strokeColor=#16a34a;fontFamily=Arial;fontSize=16;strokeWidth=2;" vertex="1" parent="1">
+        <mxGeometry x="180" y="405" width="680" height="110" as="geometry" />
+      </mxCell>
+      <mxCell id="dal" value="&lt;b&gt;3. DAL — Lớp truy cập dữ liệu&lt;/b&gt;&lt;br&gt;Repository / interface · Dapper · SQL transaction · storage · adapter" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#fef3c7;strokeColor=#d97706;fontFamily=Arial;fontSize=16;strokeWidth=2;" vertex="1" parent="1">
+        <mxGeometry x="180" y="585" width="680" height="110" as="geometry" />
+      </mxCell>
+      <mxCell id="model" value="&lt;b&gt;Model&lt;/b&gt;&lt;br&gt;DTO, entity, enum, invariant thuần&lt;br&gt;&lt;br&gt;Thư viện dùng chung&lt;br&gt;không phải tầng chức năng" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#f3e8ff;strokeColor=#9333ea;fontFamily=Arial;fontSize=16;strokeWidth=2;" vertex="1" parent="1">
+        <mxGeometry x="975" y="370" width="240" height="195" as="geometry" />
+      </mxCell>
+      <mxCell id="sql" value="&lt;b&gt;SQL Server&lt;/b&gt;&lt;br&gt;JobPortalDb_3Layers" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#f1f5f9;strokeColor=#64748b;fontFamily=Arial;fontSize=16;strokeWidth=2;" vertex="1" parent="1">
+        <mxGeometry x="55" y="810" width="260" height="85" as="geometry" />
+      </mxCell>
+      <mxCell id="redis" value="&lt;b&gt;Redis&lt;/b&gt;&lt;br&gt;Cache danh mục" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#f1f5f9;strokeColor=#64748b;fontFamily=Arial;fontSize=16;strokeWidth=2;" vertex="1" parent="1">
+        <mxGeometry x="345" y="810" width="235" height="85" as="geometry" />
+      </mxCell>
+      <mxCell id="cv" value="&lt;b&gt;Kho CV riêng&lt;/b&gt;&lt;br&gt;PDF / DOCX ngoài web root" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#f1f5f9;strokeColor=#64748b;fontFamily=Arial;fontSize=16;strokeWidth=2;" vertex="1" parent="1">
+        <mxGeometry x="610" y="810" width="270" height="85" as="geometry" />
+      </mxCell>
+      <mxCell id="smtp" value="&lt;b&gt;MailHog&lt;/b&gt;&lt;br&gt;SMTP demo nội bộ" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#f1f5f9;strokeColor=#64748b;fontFamily=Arial;fontSize=16;strokeWidth=2;" vertex="1" parent="1">
+        <mxGeometry x="910" y="810" width="270" height="85" as="geometry" />
+      </mxCell>
+      <mxCell id="e1" value="HTTP / JSON" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#475569;strokeWidth=2;fontSize=13;fontFamily=Arial;exitX=0.4;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="ui" target="api">
+        <mxGeometry relative="1" as="geometry" />
+      </mxCell>
+      <mxCell id="e2" value="Gọi service" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#475569;strokeWidth=2;fontSize=13;fontFamily=Arial;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="api" target="bll">
+        <mxGeometry relative="1" as="geometry" />
+      </mxCell>
+      <mxCell id="e3" value="Gọi repository" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#475569;strokeWidth=2;fontSize=13;fontFamily=Arial;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="bll" target="dal">
+        <mxGeometry relative="1" as="geometry" />
+      </mxCell>
+      <mxCell id="m0" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#475569;strokeWidth=2;fontSize=13;fontFamily=Arial;dashed=1;strokeColor=#9333ea;exitX=1;exitY=0.5;entryX=0;entryY=0.25;" edge="1" parent="1" source="api" target="model">
+        <mxGeometry relative="1" as="geometry" />
+      </mxCell>
+      <mxCell id="m1" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#475569;strokeWidth=2;fontSize=13;fontFamily=Arial;dashed=1;strokeColor=#9333ea;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="bll" target="model">
+        <mxGeometry relative="1" as="geometry" />
+      </mxCell>
+      <mxCell id="m2" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#475569;strokeWidth=2;fontSize=13;fontFamily=Arial;dashed=1;strokeColor=#9333ea;exitX=1;exitY=0.5;entryX=0;entryY=0.75;" edge="1" parent="1" source="dal" target="model">
+        <mxGeometry relative="1" as="geometry" />
+      </mxCell>
+      <mxCell id="d0" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#475569;strokeWidth=2;fontSize=13;fontFamily=Arial;exitX=0.2;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="dal" target="sql">
+        <mxGeometry relative="1" as="geometry" />
+      </mxCell>
+      <mxCell id="d1" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#475569;strokeWidth=2;fontSize=13;fontFamily=Arial;exitX=0.4;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="dal" target="redis">
+        <mxGeometry relative="1" as="geometry" />
+      </mxCell>
+      <mxCell id="d2" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#475569;strokeWidth=2;fontSize=13;fontFamily=Arial;exitX=0.6;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="dal" target="cv">
+        <mxGeometry relative="1" as="geometry" />
+      </mxCell>
+      <mxCell id="d3" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#475569;strokeWidth=2;fontSize=13;fontFamily=Arial;exitX=0.8;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="dal" target="smtp">
+        <mxGeometry relative="1" as="geometry" />
+      </mxCell>
+      <mxCell id="note" value="&lt;b&gt;Ba tầng chức năng:&lt;/b&gt; API → BLL → DAL. Model chỉ chứa kiểu dữ liệu dùng chung; DAL không tham chiếu BLL hay API." style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#ffffff;strokeColor=#ffffff;fontFamily=Arial;fontSize=16;strokeWidth=2;fontSize=16;align=left;" vertex="1" parent="1">
+        <mxGeometry x="65" y="940" width="1150" height="70" as="geometry" />
+      </mxCell>
+    </root>
+  </mxGraphModel>
+</diagram>
   <diagram id="dg5" name="Hình 3-5 Trạng thái tin tuyển dụng">
     <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1300" pageHeight="520" math="0" shadow="0">
       <root>

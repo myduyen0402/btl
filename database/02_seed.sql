@@ -1,5 +1,5 @@
 /* =====================================================================
-   JobPortalDb - Du lieu mau (seed) - 02_seed.sql
+   JobPortalDb_3Layers - Du lieu mau (seed) - 02_seed.sql
    Du lieu hoan toan gia lap: ten, email (@*.jobportal.test), cong ty, so dien thoai.
    Hash BCrypt dung chung chi la fixture; API khong cho phep dang nhap bang hash seed.
    Tai khoan demo: admin@jobportal.test (Admin); email dang 'ten@tuyendung.jobportal.test' (Recruiter);
@@ -10,7 +10,7 @@
    Luu y: file CV chi co ban ghi trong CSDL (khong co file vat ly); khi demo tai CV,
           hay dat file mau vao thu muc luu tru voi ten trong cot Resumes.StoredName hoac tai CV moi.
    ===================================================================== */
-USE JobPortalDb;
+USE JobPortalDb_3Layers;
 GO
 IF EXISTS (SELECT 1 FROM dbo.Users)
 BEGIN

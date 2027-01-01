@@ -1,6 +1,5 @@
 using System.Net;
 using System.Text.Json;
-using JobPortal.Application;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
@@ -40,4 +39,3 @@ public sealed class ApiErrorsTests
             => throw new InvalidOperationException("Internal test marker");
     }
 }
-

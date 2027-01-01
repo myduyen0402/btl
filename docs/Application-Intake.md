@@ -21,7 +21,7 @@ Khi loại hồ sơ: status = Rejected và reason bắt buộc, tối đa 255 k�
 - Applied → Screening: tiếp nhận hồ sơ.
 - Applied / Screening / Interview / Offer → Rejected (nhà tuyển dụng) hoặc Withdrawn (ứng viên).
 - Hired, Rejected, Withdrawn là trạng thái cuối; không cho nộp lại cùng tin.
-- Booking thực tế mới tạo Screening → Interview; Interview → Offer đòi kết quả Passed và gửi offer; Offer → Hired khi ứng viên đồng ý. Quy tắc chung ở Domain.IntakeTransitions; endpoint generic không cho giả lập các sự kiện 9.x.
+- Booking thực tế mới tạo Screening → Interview; Interview → Offer đòi kết quả Passed và gửi offer; Offer → Hired khi ứng viên đồng ý. Quy tắc chung ở Model.IntakeTransitions; endpoint generic không cho giả lập các sự kiện 9.x.
 - Khi rút/loại đơn, hủy lịch Scheduled/Confirmed/RescheduleRequested. Nếu đang Offer, ứng viên rút thì Offer chuyển Declined; nhà tuyển dụng loại thì thu hồi (Withdrawn). Yêu cầu offer đang Sent.
 - 401 chưa đăng nhập; 403 sai vai trò; 404 không có quyền trên đơn/mã không tồn tại; 400 input thiếu/sai, 409 sai thứ tự hoặc rowVersion cũ, cần GET lại.
 - Ứng viên vào Đơn của tôi → Xem lịch sử → Rút đơn (lý do tùy chọn). Mọi thay đổi trạng thái, lịch sử, audit metadata và thông báo in-app được commit trong cùng giao dịch; không log lý do vào AuditLogs.
